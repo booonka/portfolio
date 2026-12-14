@@ -47,3 +47,5 @@ body.cpage{background:#14100a}
 .ckick{font:600 12px/1 var(--f)!important;text-transform:uppercase;letter-spacing:.09em;color:#ffb454!important;margin:0 0 10px!important}
 .cproj-full{align-items:start;margin-top:18px}.cproj-full .cproto{position:sticky;top:84px}
 
+
+.cbg{--bg:url(scene.webp)}
