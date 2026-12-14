@@ -1,0 +1,5 @@
+.sechero.uniq{height:clamp(230px,29vw,420px)}
+.sechero.uniq .shade{background:linear-gradient(90deg,rgba(14,8,4,.82),rgba(14,8,4,.25) 45%,rgba(14,8,4,0) 70%),linear-gradient(0deg,rgba(14,8,4,.55),transparent 40%)}
+.sechero.uniq .splate{max-width:46%}
+.sechero.uniq .splate h1{font-size:clamp(24px,3.6vw,44px)}
+@media(max-width:640px){.sechero.uniq{height:150px}.sechero.uniq .splate{max-width:90%}}

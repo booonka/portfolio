@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заявка — детали</title>
+
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { margin: 0; background:transparent; display:flex; justify-content:center; padding:24px 12px; box-sizing:border-box; font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; }
+  a { text-decoration: none; }
+  .phone-frame { border-radius: 44px;  overflow:hidden; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+  .sk { animation: pulse 1.4s ease-in-out infinite; background: rgba(15,23,42,.06); }
+  .field-row { cursor: text; }
+  .field-row:focus-within { border-bottom-color: var(--status-success-ink) !important; }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:radial-gradient(120% 60% at 20% 0%, rgba(100,116,139,.16), transparent 60%), radial-gradient(100% 50% at 100% 10%, rgba(16,185,129,.12), transparent 55%), linear-gradient(180deg,#f3f6f5 0%, #f7f8f7 100%);font-family:-apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;display:flex;flex-direction:column;overflow:hidden" data-theme="light">
+  <div style="flex-shrink:0;height:44px;padding:12px 16px 0 16px;display:flex;align-items:center">
+    <a href="Main.html" aria-label="Назад" style="display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 10px 0 2px">
+      
+        <svg width="8" height="14" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 4 8 12 18 20"></polyline></svg>
+        <span style="font-size:16px;font-weight:500;color:#047857">Назад</span>
+      
+      
+    </a>
+  </div>
+  <div style="padding:4px 24px 12px 24px;display:flex;align-items:center;gap:12px">
+    <div style="width:44px;height:44px;border-radius:15px;background:var(--pill-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.2 1.8"></path></svg>
+    </div>
+    <div style="min-width:0;display:flex;flex-direction:column;justify-content:center">
+      <h1 style="margin:0;font-size:19px;font-weight:800;letter-spacing:-0.015em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Заявка № AU-10492</h1>
+    </div>
+  </div>
+  <div style="flex:1;padding:0 24px;overflow:hidden">
+    <div style="background:var(--surface);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--surface-border);border-radius:28px;padding:8px 18px;box-shadow:inset 0 1px 0 var(--inset-highlight), 0 18px 36px rgba(15,23,42,.08)">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--divider)">
+        <span style="color:var(--muted);font-size:14px">Тип кредита</span>
+        <span style="font-weight:700;color:var(--ink);font-size:14px">Электромобиль</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--divider)">
+        <span style="color:var(--muted);font-size:14px">Сумма</span>
+        <span style="font-weight:700;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums">350 000 000 сум</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--divider)">
+        <span style="color:var(--muted);font-size:14px">Срок</span>
+        <span style="font-weight:700;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums">36 месяцев</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--divider)">
+        <span style="color:var(--muted);font-size:14px">Платёж</span>
+        <span style="font-weight:800;color:#047857;font-size:14px;letter-spacing:-0.01em;font-variant-numeric:tabular-nums">13 007 254 сум</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--divider)">
+        <span style="color:var(--muted);font-size:14px">Подана</span>
+        <span style="font-weight:700;color:var(--ink);font-size:14px;white-space:nowrap">7 декабря 2026</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px">
+        <span style="color:var(--muted);font-size:14px">Ответ банка</span>
+        <span style="font-weight:700;color:var(--ink);font-size:14px;white-space:nowrap">ожидаем до 9 декабря</span>
+      </div>
+    </div>
+    <p style="margin:12px 18px 0 18px;font-size:12px;color:var(--muted);line-height:1.5">Пришлём push-уведомление, как только банк примет решение — обновлять страницу вручную не нужно</p>
+    <div style="margin:28px 6px 0 6px;display:flex;flex-direction:column">
+      <div style="display:flex;gap:14px">
+        <div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:1px">
+          <div style="width:22px;height:22px;border-radius:999px;background:var(--status-success-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div style="width:2px;flex:1;min-height:28px;background:var(--status-success-ink);border-radius:999px"></div>
+        </div>
+        <div style="padding-bottom:22px">
+          <div style="font-weight:700;font-size:14px;color:var(--ink)">Заявка отправлена</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">7 декабря</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px">
+        <div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:1px">
+          <div style="width:22px;height:22px;border-radius:999px;background:var(--pill-bg);border:2px solid var(--status-warning-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box">
+            <div style="width:7px;height:7px;border-radius:999px;background:var(--status-warning-ink)"></div>
+          </div>
+          <div style="width:2px;flex:1;min-height:28px;background:var(--track-bg);border-radius:999px"></div>
+        </div>
+        <div style="padding-bottom:22px">
+          <div style="font-weight:700;font-size:14px;color:var(--ink)">На рассмотрении</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">Банк проверяет доход и кредитную историю</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px">
+        <div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:1px">
+          <div style="width:22px;height:22px;border-radius:999px;background:var(--track-bg);flex-shrink:0"></div>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:14px;color:var(--muted)">Решение банка</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">Ожидаем до 9 декабря</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="padding:16px 24px 28px 24px">
+    <a href="Main.html" style="display:block;width:100%;box-sizing:border-box;background:var(--surface);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--surface-border);color:var(--muted);text-align:center;border-radius:999px;padding:16px 0;font-weight:600;font-size:15px">Все заявки</a>
+  </div>
+</div>
+</div>
+<script>document.addEventListener("click",function(e){if(parent===window)return;var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(!/^[A-Za-z0-9]+\.html$/.test(h))return;e.preventDefault();parent.postMessage({ipak:"go",to:h.slice(0,-5)},"*")},true)</script></body>
+</html>

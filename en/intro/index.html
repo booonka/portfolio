@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><script src="../../assets/site/mode.js" data-kind="game" data-phone="../classic/index.html"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Meet me — Bozhena Ivanova</title>
+<style>
+:root{--ink:#3b2412;--paper:#f6e6bd;--paper2:#e8cf96;--gold:#e3a93c;--dark:#17100c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--dark);color:var(--paper);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.stage{position:relative;min-height:100vh;overflow:hidden;display:grid}
+.bg{position:absolute;inset:0;background:url(../../assets/intro/backdrop.jpg) center/cover;transform:scale(1.08);animation:drift 22s ease-in-out infinite alternate}
+.win{position:absolute;right:3%;top:5%;width:min(26vw,340px);aspect-ratio:591/543;background:url(../../assets/intro/bg.jpg) center/cover;border:6px solid #8a5a2b;box-shadow:0 0 0 3px #2a1a0e,0 18px 50px rgba(0,0,0,.6);image-rendering:pixelated;opacity:.95}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 75%,rgba(0,0,0,0) 20%,rgba(10,6,4,.78) 100%),linear-gradient(to top,rgba(10,6,4,.85),rgba(10,6,4,0) 45%)}
+.dust i{position:absolute;width:4px;height:4px;background:#ffdf8a;opacity:0;animation:float 7s linear infinite}
+.floor{position:absolute;left:0;right:0;bottom:0;height:16vh;background:linear-gradient(#1b110b,#0e0805);border-top:4px solid #5a3a1c}
+.hero{position:absolute;left:clamp(10px,7vw,120px);bottom:calc(16vh - 6px);height:min(62vh,540px);width:min(44vw,480px);display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.hero img{position:absolute;bottom:0;max-height:100%;max-width:100%;image-rendering:pixelated;opacity:0;transform:translateY(14px) scale(.96);transition:opacity .28s,transform .28s;filter:drop-shadow(0 10px 0 rgba(0,0,0,.35))}
+.hero img.on{opacity:1;transform:none;animation:bob 2.6s ease-in-out infinite .3s}
+.hero img.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both,bob 2.6s ease-in-out infinite .5s}
+.shadow{position:absolute;left:clamp(10px,7vw,120px);bottom:calc(16vh - 14px);width:min(44vw,480px);height:26px;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%)}
+.bubble{position:absolute;left:clamp(180px,34vw,520px);top:clamp(70px,14vh,150px);width:min(50vw,600px);background:var(--paper);color:var(--ink);padding:20px 24px 24px;border:4px solid #2a1a0e;
+ box-shadow:6px 6px 0 rgba(0,0,0,.55),inset 0 0 0 3px var(--paper2);border-radius:4px;animation:bubbleIn .35s cubic-bezier(.3,1.5,.5,1) both}
+.bubble::before{content:"";position:absolute;left:-30px;bottom:34px;border:14px solid transparent;border-right:20px solid #2a1a0e;border-left:0}
+.bubble::after{content:"";position:absolute;left:-21px;bottom:38px;border:10px solid transparent;border-right:15px solid var(--paper);border-left:0}
+.name{display:inline-block;background:#8c2f2f;color:#fff3dc;font:700 13px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;margin:-34px 0 10px -10px;border:3px solid #2a1a0e;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+.name small{font-size:1em;opacity:.8;font-weight:500;margin-left:8px}
+.greet{font-weight:700;font-size:clamp(20px,2.4vw,28px);margin:0 0 6px;color:#5a2f10}
+.txt{font-size:clamp(17px,1.9vw,23px);line-height:1.5;margin:0;min-height:3.4em}
+.caret{display:inline-block;width:.6em;height:1em;background:#8c2f2f;margin-left:3px;vertical-align:-.12em;animation:blink .8s steps(1) infinite}
+.next{position:absolute;right:16px;bottom:8px;width:0;height:0;border:9px solid transparent;border-top:12px solid #8c2f2f;border-bottom:0;animation:nudge .9s ease-in-out infinite}
+.ui{position:absolute;right:max(16px,4vw);bottom:calc(16vh + 24px);display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.btn{font:700 16px/1 Inter,system-ui,sans-serif;color:#fff3dc;background:#6b3f1d;border:3px solid #2a1a0e;padding:13px 20px;cursor:pointer;box-shadow:4px 4px 0 rgba(0,0,0,.55);text-decoration:none;display:inline-block}
+.btn:hover{filter:brightness(1.15);transform:translate(-1px,-1px)}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(0,0,0,.55)}
+.btn.ghost{background:rgba(23,16,12,.78);color:#f0d79a;border-color:#8a5a2b}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.dots{position:absolute;left:clamp(10px,7vw,120px);bottom:calc(16vh - 52px);display:flex;gap:10px}
+.dots b{width:14px;height:14px;background:#3a2615;border:2px solid #8a5a2b;transform:rotate(45deg);transition:.2s}.dots b.on{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.skip{position:absolute;top:14px;right:16px;z-index:3}
+.hint{position:absolute;left:16px;top:16px;font:12px Inter,system-ui,sans-serif;color:#b99f72}
+.hint a{color:#f0d79a}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pop{0%{transform:translateY(24px) scale(.9,1.1)}60%{transform:translateY(-10px) scale(1.04,.96)}100%{transform:none}}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}@keyframes nudge{50%{transform:translateY(5px)}}
+@keyframes drift{from{transform:scale(1.08) translateX(-1%)}to{transform:scale(1.08) translateX(1%)}}
+@keyframes float{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-70vh) translateX(30px);opacity:0}}
+@media (max-width:760px){.win{display:none}.hero{left:50%;transform:translateX(-50%);height:38vh;width:80vw}.shadow{left:10%;width:80%}.dots{left:50%;transform:translateX(-50%)}
+ .bubble{left:4%;right:4%;width:auto;top:8vh;padding:16px 16px 22px}.bubble::before,.bubble::after{display:none}.txt{min-height:7.5em}.ui{left:4%;right:4%;justify-content:center;bottom:calc(16vh - 70px)}.floor{height:15vh}.hero{bottom:calc(15vh - 6px)}.hint{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="../../assets/ui/ui.css"/></head><body>
+<main class="stage" id="stage"><div class="bg"></div><div class="win" aria-hidden="true"></div><div class="vig"></div><div class="dust" id="dust" aria-hidden="true"></div>
+<p class="hint"><a href="../index.html">← сайт / site</a></p>
+<div class="floor"></div><div class="shadow"></div>
+<div class="hero" id="hero" aria-hidden="true"><img id="p-wave" src="../../assets/intro/wave.png" alt=""><img id="p-map" src="../../assets/intro/map.png" alt=""><img id="p-think" src="../../assets/intro/think.png" alt=""><img id="p-joy" src="../../assets/intro/joy.png" alt=""></div>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<section class="bubble" id="bubble" role="dialog" aria-live="polite" aria-label="Bozhena"><span class="name">Bozhena<small>UX/UI Designer</small></span><p class="greet" id="greet" hidden></p><p class="txt" id="txt"></p><i class="next" id="nextI" hidden></i></section>
+<div class="ui" id="ui"></div></main>
+<script>
+(function(){var C={"g": "Hello, traveler!", "l": ["You have entered my realm — a place where complex systems take shape, chaotic processes become clear, and ideas turn into working interfaces.", "My name is Bozhena. I am a UX/UI designer: I study user scenarios, design digital products and build design systems.", "For several years now I have worked where UX, UI and product thinking meet — from first research to handing solutions over to development.", "Ready to explore?"], "n": "Next", "s": "Skip", "st": "Start the journey", "a": "About me", "home": "../index.html", "about": "../about/index.html"},P=["wave", "map", "think", "joy"],poses=P.map(function(p){return document.getElementById('p-'+p)}),
+bubble=document.getElementById('bubble'),txt=document.getElementById('txt'),greet=document.getElementById('greet'),ui=document.getElementById('ui'),dots=document.getElementById('dots'),nextI=document.getElementById('nextI');
+var step=0,L=C.l.length,timer=null,typing=false,full='',RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+for(var i=0;i<L;i++){var b=document.createElement('b');dots.appendChild(b)}
+var d=document.getElementById('dust');for(i=0;i<16;i++){var s=document.createElement('i');s.style.left=(Math.random()*100)+'%';s.style.bottom=(Math.random()*30)+'%';s.style.animationDelay=(Math.random()*7)+'s';s.style.animationDuration=(5+Math.random()*5)+'s';d.appendChild(s)}
+function mk(t,cls,fn,href){var e=document.createElement(href?'a':'button');e.className='btn '+cls;e.textContent=t;if(href)e.href=href;else e.onclick=fn;return e}
+function finishTyping(){if(!typing)return;clearInterval(timer);typing=false;txt.textContent=full;nextI.hidden=step>=L-1;}
+function show(){
+ poses.forEach(function(p,k){p.classList.remove('on','pop');if(k===step){void p.offsetWidth;p.classList.add('on');if(!RM)p.classList.add('pop')}});
+ [].forEach.call(dots.children,function(x,k){x.className=k===step?'on':''});
+ bubble.style.animation='none';void bubble.offsetWidth;bubble.style.animation='';
+ greet.hidden=step!==0;if(step===0)greet.textContent=C.g;
+ full=C.l[step];txt.textContent='';nextI.hidden=true;ui.innerHTML='';
+ if(RM){txt.textContent=full;typing=false}else{typing=true;var i=0;clearInterval(timer);timer=setInterval(function(){i++;txt.innerHTML='';txt.appendChild(document.createTextNode(full.slice(0,i)));var c=document.createElement('span');c.className='caret';txt.appendChild(c);if(i>=full.length){finishTyping()}},step===0?22:18)}
+ if(step<L-1)ui.appendChild(mk(C.n+' ▶','',advance));else{ui.appendChild(mk(C.st,'',null,C.home));ui.appendChild(mk(C.a,'ghost',null,C.about))}
+ ui.appendChild(mk(C.s,'ghost',null,C.home));
+ if(!RM)setTimeout(function(){nextI.hidden=typing||step>=L-1},0);
+}
+function advance(){if(typing){finishTyping();return}if(step<L-1){step++;show()}}
+bubble.addEventListener('click',advance);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){location.href=C.home}else if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'){if(document.activeElement&&document.activeElement.tagName==='A')return;e.preventDefault();advance()}});
+show();
+})();
+</script></body></html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Трекер тренировок: прототип</title>
+<meta name="claude:search" content="Интерактивный прототип мобильного трекера тренировок в рамке телефона на тестовых данных. Можно пройти тренировку по плану, посмотреть недельную нагрузку по группам мышц, шаблоны, помощника и залы с оборудованием. Похоже на кликабельный прототип или демо PWA-приложения для спортзала.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f4,#0d0e11);--card:light-dark(#fff,#1a1b1f);--ink:light-dark(#15161a,#f2f3f5);--mut:light-dark(#5f6370,#a0a4ae);--line:light-dark(#dfe2e8,#2b2d33);--acc:light-dark(#007aff,#0a84ff);--accbg:light-dark(rgba(0,122,255,.1),rgba(10,132,255,.2));--frame:#111214}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 36px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.phone{position:relative;width:414px;height:868px;border-radius:62px;background:var(--frame);padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35),inset 0 0 0 2px #2c2d31;transform-origin:top center}
+.screen{position:relative;width:390px;height:844px;border-radius:50px;overflow:hidden;background:#f2f2f7}
+.screen.dark{background:#000}
+.sbar{position:absolute;inset:0 0 auto;z-index:2;pointer-events:none;height:47px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font:600 16px/1 -apple-system,"SF Pro Text",Inter,sans-serif;color:#000;position:relative}
+.screen.dark .sbar{color:#fff}
+.sbar .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.sbar svg{height:12px;fill:currentColor}
+.sbar .ic{display:flex;gap:6px;align-items:center}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.hi{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#000;z-index:2;pointer-events:none}
+.screen.dark .hi{background:#fff}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;min-height:40px;padding:0 14px;font-size:15px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--accbg);color:var(--acc);font-weight:600}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;padding:0 16px;font-size:15px}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.side h1{font-size:40px;line-height:1.05;margin:8px 0 12px;letter-spacing:-.02em}
+.lead{color:var(--mut);margin:0 0 6px;max-width:56ch}
+.note{font-size:14px;color:var(--mut);margin:0 0 22px}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.sc b{font-size:17px}
+.sc p{grid-column:1;margin:0;color:var(--mut);font-size:15px}
+.sc button{grid-row:1/3;grid-column:2;border:0;background:var(--accbg);color:var(--acc);font-weight:600;border-radius:12px;min-height:44px;padding:0 16px;font-size:15px;white-space:nowrap}
+.sc.on{border-color:var(--acc)}
+.foot{margin-top:18px;font-size:14px;color:var(--mut)}
+.foot a{color:var(--acc)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);gap:28px}.side{order:-1}.side h1{font-size:32px}}
+/* phone-only view for embedding next to the project card */
+:root.only{color-scheme:normal}:root.only body{background:transparent}:root.only main{display:flex;justify-content:center;padding:12px}:root.only .side,:root.only .ctrl{display:none}
+</style>
+</head>
+<body>
+<main>
+  <section class="stage" aria-label="Прототип в рамке телефона">
+    <div class="phone" id="phone">
+      <div class="screen" id="screen">
+        <div class="sbar" aria-hidden="true"><span>9:41</span><i class="isl"></i><span class="ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .4 10.4 10.4 0 0 0 .8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.5 1.4l1.2-1.3A6.9 6.9 0 0 0 8 4a6.9 6.9 0 0 0-4.7 1.9l1.2 1.3c1-.9 2.2-1.4 3.5-1.4zM8 9.4a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="8" rx="2"/><path d="M25 4v4c.8-.3 1.3-1 1.3-2s-.5-1.7-1.3-2z" opacity=".4"/></svg></span></div>
+        <iframe id="app" src="app.html" title="Трекер тренировок, демо"></iframe>
+        <i class="hi" aria-hidden="true"></i>
+      </div>
+    </div>
+    <div class="ctrl">
+      <div class="seg" role="group" aria-label="Тема приложения">
+        <button id="thL" aria-pressed="true">Светлая</button><button id="thD" aria-pressed="false">Тёмная</button>
+      </div>
+      <button class="ghost" id="reset">Начать заново</button>
+    </div>
+  </section>
+
+  <section class="side">
+    <h1>Трекер тренировок</h1>
+    <p class="lead">Мобильное веб-приложение для зала: план на неделю, шаблоны, подходы с весом и повторами и нагрузка по группам мышц. Сделала для себя, потому что другие трекеры были неудобными или платными.</p>
+    <p class="note">Это само приложение на тестовых данных: нажимается всё. Изменения живут, пока открыта страница, и никуда не сохраняются.</p>
+    <ol id="list"></ol>
+    <p class="foot">Рабочая версия: <a href="https://booonka.github.io/workout-tracker/">booonka.github.io/workout-tracker</a></p>
+  </section>
+</main>
+<script>
+{
+const S=[
+  {t:'Тренировка по плану',p:'«Сегодня по плану» → Старт → Далее. Отмечайте подходы, меняйте вес и повторы, в конце «Завершить».',go:w=>{w.UI.tab='home';w.UI.stack=[];w.paint();}},
+  {t:'План на неделю',p:'На главной нажмите на день в полоске недели и добавьте шаблон. Ниже видно, хватает ли подходов на каждую группу мышц.',go:w=>{w.UI.tab='home';w.UI.stack=[];w.paint();const s=fr.contentDocument.querySelector('.wkstrip');if(s)s.scrollIntoView({block:'center'});}},
+  {t:'Нагрузка по мышцам',p:'Прогресс: подходы и тоннаж за неделю или месяц, карта мышц на фигуре или полосами.',go:w=>{w.UI.tab='progress';w.UI.stack=[];w.paint();}},
+  {t:'Помощник для шаблонов',p:'Напишите «создай шаблон верха на 45 минут» или выберите подсказку: помощник соберёт шаблон из того, что есть в зале.',go:w=>{w.UI.tab='home';w.UI.stack=[];w.paint();w.ACT.chatGlobal();}},
+  {t:'Залы и оборудование',p:'Ещё → Залы: что есть в зале и что сломано. Упражнения подбираются под выбранный зал.',go:w=>{w.UI.tab='more';w.UI.stack=[{key:'gymList'}];w.paint();}},
+  {t:'История',p:'Календарь тренировок с фильтрами по типу, залу и группе мышц.',go:w=>{w.UI.tab='history';w.UI.stack=[];w.paint();}}];
+const R=document.documentElement,fr=document.getElementById('app'),sc=document.getElementById('screen'),ph=document.getElementById('phone'),list=document.getElementById('list');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+list.innerHTML=S.map((s,i)=>`<li class="sc" id="s${i}"><b>${esc(s.t)}</b><p>${esc(s.p)}</p><button data-i="${i}">Показать</button></li>`).join('');
+const win=()=>{try{return fr.contentWindow.__demo||null;}catch(e){return null;}};
+let theme='light';
+function applyTheme(){const w=win();try{if(w){w.S.profile.theme=theme;w.paint();}}catch(e){}
+  sc.classList.toggle('dark',theme==='dark');
+  document.getElementById('thL').setAttribute('aria-pressed',theme==='light');document.getElementById('thD').setAttribute('aria-pressed',theme==='dark');}
+fr.addEventListener('load',applyTheme);
+document.getElementById('thL').onclick=()=>{theme='light';applyTheme();};
+document.getElementById('thD').onclick=()=>{theme='dark';applyTheme();};
+document.getElementById('reset').onclick=()=>{fr.src='app.html';};
+list.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const w=win();
+  document.querySelectorAll('.sc').forEach(x=>x.classList.remove('on'));b.parentElement.classList.add('on');
+  try{S[+b.dataset.i].go(w);}catch(err){}
+  if(innerWidth<=900)ph.scrollIntoView({behavior:'smooth',block:'start'});});
+function route(){R.classList.toggle('only',location.hash==='#phone-only');fit();}
+function fit(){const only=R.classList.contains('only');const k=Math.min(1,(innerWidth-(only?24:40))/414,only?(innerHeight-24)/868:1);
+  ph.style.transform=k<1?`scale(${k})`:'';ph.style.marginBottom=k<1?`${-868*(1-k)}px`:'';}
+addEventListener('resize',fit);addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
