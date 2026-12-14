@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-ассистент оператора — анимация звонка</title>
+<meta name="claude:search" content="Animated prototype of an AI assistant for call-center operators during a live sales call. On the left a live call transcript between operator and client, on the right the assistant screen where a cursor picks symptom tags, AI suggests a diagnosis, a product and objection answers, and the order form fills in. Plays automatically with chapters, pause and replay; a portfolio case animation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Токены Space и Motion из дизайн-системы (Figma · Core) */
+:root{--space-2:2px;--space-4:4px;--space-6:6px;--space-8:8px;--space-10:10px;--space-12:12px;--space-16:16px;--space-20:20px;--space-24:24px;--space-32:32px;--space-40:40px;--space-48:48px;--motion-instant:100ms;--motion-fast:150ms;--motion-base:200ms;--motion-drawer:280ms;--motion-slow:300ms;--motion-count:400ms;--motion-fill:600ms;--motion-loop-dots:1200ms;--motion-loop-shimmer:1400ms;--ease-standard:cubic-bezier(.2,0,0,1);--ease-enter:cubic-bezier(0,0,.2,1);--ease-exit:cubic-bezier(.4,0,1,1)}
+
+:root{--tx:#1a1a1a;--tx2:#6e6e6e;--tx3:#8e8e8e;--line:#e5e5e5;--line2:#d0d0d0;--panel:#fafafa;--navy:#334074;--pri:#1e74b7;--pri6:#185f96;--pri7:#154c73;--sel:#d5e9f7;--b50:#f1f7ff;--wa:#8a5300;--wabg:#fff1c8;--er:#b42323;--erbg:#ffe9e9;--ok:#2f6b2b;--okbg:#e2ffda}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:Inter,system-ui,sans-serif;color:var(--tx);background:#eef0f3;font-size:14px;line-height:1.4}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{max-width:1120px;margin:0 auto;padding:24px 20px 32px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.top h1{margin:0;font-size:20px;font-weight:600}
+.top p{margin:4px 0 0;color:var(--tx2);font-size:13px}
+.ctl{display:flex;gap:8px}
+.cb{height:34px;padding:0 16px;border-radius:6px;border:1px solid var(--pri);background:#fff;color:var(--pri7);font-weight:500;cursor:pointer}
+.cb:hover{background:var(--b50)}
+.cb.p{background:var(--pri);color:#fff;border-color:var(--pri)}.cb.p:hover{background:var(--pri6)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:20px;align-items:start}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}.dev{margin:0 auto}}
+</style>
+<div class="stage">
+  <div class="top">
+    <div><h1>AI-ассистент оператора · первичный звонок</h1><p>Слева — разговор оператора с клиентом, справа — что в этот момент происходит в интерфейсе. Данные условные.</p></div>
+    <div class="ctl"><button class="cb p" id="bPlay">❚❚ Пауза</button><button class="cb" id="bRe">↺ Сначала</button></div>
+  </div>
+
+<style>
+.call{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04);display:flex;flex-direction:column;height:760px;overflow:hidden}
+.ch{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;flex:none}
+.av.c{background:#f2e8ff;color:#5b3a99}.av.o{background:var(--sel);color:var(--pri7)}
+.ch .nm{flex:1;min-width:0}.ch b{display:block;font-size:15px}.ch span{font-size:12px;color:var(--tx2)}
+.cst{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:12px;background:#f2f2f2;color:#4a4a4a;white-space:nowrap}
+.cst.live{background:var(--okbg);color:var(--ok)}.cst.ring{background:var(--wabg);color:var(--wa)}
+.cst i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.cst.live i{animation:bl var(--motion-loop-dots) infinite}@keyframes bl{50%{opacity:.25}}
+.wave{display:flex;align-items:center;gap:4px;height:28px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.wave .who{font-size:11px;color:var(--tx2);width:110px;flex:none}
+.wave s{display:block;width:3px;border-radius:2px;background:#cfd3dc;height:4px;transition:height var(--motion-instant)}
+.tr{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.ln{display:flex;flex-direction:column;max-width:86%;animation:in var(--motion-slow) var(--ease-enter)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.ln .w{font-size:11px;color:var(--tx3);margin:0 4px 4px}
+.ln p{margin:0;padding:10px 12px;border-radius:12px;font-size:14px}
+.ln.c{align-self:flex-start}.ln.c p{background:#f3f3f5;border-bottom-left-radius:4px}
+.ln.o{align-self:flex-end;align-items:flex-end}.ln.o p{background:var(--sel);border-bottom-right-radius:4px}
+.ln.o.ai p{box-shadow:inset 3px 0 0 var(--pri)}
+.ln .tg{font-size:10.5px;color:var(--pri7);margin:4px 4px 0}
+.ln.sys{align-self:center;font-size:11.5px;color:var(--tx2);display:flex;flex-direction:row;gap:8px;align-items:center}
+</style>
+<div class="cols">
+  <section class="call" aria-label="Разговор">
+    <div class="ch"><div class="av c" id="cAv">?</div><div class="nm"><b id="cNm">Входящий звонок</b><span>+998 90 817 23 30 · новый клиент</span></div><div class="cst ring" id="cSt"><i></i><span id="cStT">Звонит…</span></div></div>
+    <div class="wave" id="wave"><span class="who" id="wWho">—</span></div>
+    <div class="tr" id="tr"></div>
+  </section>
+
+<style>
+.dev{width:520px;height:760px;background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(30,40,80,.06);display:flex;overflow:hidden;position:relative}
+.rail{width:52px;border-right:1px solid var(--line);padding:10px 6px;display:flex;flex-direction:column;gap:6px;flex:none}
+.rail i{width:40px;height:34px;border-radius:8px;display:block;background:#f6f6f6}
+.rail i.on{background:#ececec}
+.con{flex:1;display:flex;flex-direction:column;min-width:0}
+.chat{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px}
+.inp{display:flex;gap:8px;padding:10px 16px 16px;border-top:1px solid var(--line)}
+.inp .ib{width:40px;height:40px;border:1px solid var(--pri);border-radius:6px;display:grid;place-items:center;color:var(--pri7);flex:none}
+.inp .tx{flex:1;height:40px;border:1px solid var(--line2);border-radius:6px;padding:0 12px;display:flex;align-items:center;color:var(--tx3);font-size:14px;white-space:nowrap;overflow:hidden}
+.inp .tx.f{color:var(--tx);border-color:var(--pri)}
+.inp .sb{width:40px;height:40px;border-radius:6px;background:#d0d0d0;display:grid;place-items:center;color:#fff;flex:none;transition:background var(--motion-base)}
+.inp .sb.on{background:var(--pri)}
+.m{display:flex;gap:8px;animation:in var(--motion-slow) var(--ease-enter)}
+.m .a{width:28px;height:28px;border-radius:7px;background:var(--sel);display:grid;place-items:center;color:var(--navy);flex:none}
+.m .bb{border:1px solid var(--line);border-radius:10px;border-bottom-left-radius:3px;padding:10px 12px;font-size:14px}
+.m.op{justify-content:flex-end}.m.op .bb{background:var(--sel);border:0;border-radius:10px;border-bottom-right-radius:3px;max-width:85%}
+.dots{display:flex;gap:4px;padding:4px 2px}.dots s{width:6px;height:6px;border-radius:50%;background:var(--tx3);animation:dt 1s infinite}.dots s:nth-child(2){animation-delay:.15s}.dots s:nth-child(3){animation-delay:.3s}
+@keyframes dt{50%{opacity:.25;transform:translateY(-2px)}}
+.cd{border:1px solid var(--line);border-radius:12px;padding:16px;animation:in var(--motion-slow) var(--ease-enter);background:#fff}
+.cd h4{margin:0 0 10px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.cd .sub{font-size:12px;color:var(--tx2);margin:-6px 0 10px}
+.cd .q{font-size:12.5px;font-weight:500;margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;background:#fff;font-size:13px;transition:all var(--motion-fast)}
+.chip.on{background:var(--sel);border-color:var(--pri);color:var(--navy)}
+.chip.on::before{content:"";width:9px;height:5px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg) translateY(-1px)}
+.btn{display:flex;align-items:center;justify-content:center;height:38px;border-radius:6px;font-size:14px;font-weight:500;border:1px solid transparent;width:100%;margin-top:10px;transition:background var(--motion-fast)}
+.btn.p{background:var(--pri);color:#fff}.btn.s{background:#fff;color:var(--pri7);border-color:var(--pri)}.btn.g{background:none;color:var(--tx)}.btn.e{background:#fff;color:var(--wa);border-color:var(--wa)}
+.btn.dis{background:#d0d0d0;color:#6e6e6e}
+.btn.prs{filter:brightness(.88)}
+.scr{background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:10px;transition:box-shadow var(--motion-base),background var(--motion-base);position:relative}
+.scr .l{font-size:12.5px;font-weight:600;display:flex;gap:6px;align-items:center}
+.scr p{margin:6px 0 0;font-size:13.5px}
+.scr.read{background:var(--b50);box-shadow:inset 3px 0 0 var(--pri)}
+.scr.read::after{content:"Оператор читает";position:absolute;top:8px;right:10px;font-size:10.5px;font-weight:500;color:var(--pri7);background:#fff;border-radius:10px;padding:1px 8px}
+.inner{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.inner b{font-size:14px}.inner .d{font-size:13px;margin-top:6px}
+.warn{display:flex;gap:6px;font-size:12px;color:var(--tx2);margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;margin-top:8px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--tx2)}
+.fl div{height:34px;border:1px solid var(--line2);border-radius:6px;padding:0 10px;display:flex;align-items:center;color:var(--tx);font-size:13.5px;transition:border-color var(--motion-fast)}
+.fl div.f{border-color:var(--pri)}.fl.w{grid-column:1/-1}
+.cnt{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--tx2)}
+.cnt .cv{display:flex;align-items:center;border:1px solid var(--line2);border-radius:6px;height:34px}
+.cnt .cv span{width:30px;text-align:center;color:var(--tx)}.cnt .cv b{width:30px;text-align:center;font-size:15px}
+.sysd{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx2)}.sysd::before,.sysd::after{content:"";flex:1;height:1px;background:var(--line)}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px}.sw i{width:34px;height:20px;border-radius:10px;background:var(--pri);position:relative}.sw i::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.cur{position:absolute;left:300px;top:700px;width:22px;height:22px;z-index:20;pointer-events:none;transition:left var(--motion-fill) var(--ease-standard),top var(--motion-fill) var(--ease-standard)}
+.cur .rp{position:absolute;left:-12px;top:-12px;width:26px;height:26px;border-radius:50%;background:rgba(30,116,183,.35);transform:scale(0);opacity:0}
+.cur.clk .rp{animation:rp var(--motion-count) var(--ease-standard)}
+@keyframes rp{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.done{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;z-index:30;animation:in var(--motion-slow) var(--ease-enter)}
+.done b{font-size:20px}.done span{color:var(--tx2);font-size:13px;max-width:320px}
+</style>
+  <section class="dev" aria-label="Экран ассистента">
+    <div class="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div>
+    <div class="con">
+      <div class="chat" id="chat"></div>
+      <div class="inp"><span class="ib"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><span class="tx" id="inp">Опиши ситуацию клиента…</span><span class="sb" id="send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l16-8-6 16-2-7z"/></svg></span></div>
+    </div>
+    <div class="cur" id="cur"><span class="rp"></span><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2L8.5 21z" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+  </section>
+</div>
+
+<style>
+.tl{display:flex;gap:6px;margin-top:16px}
+.tl button{flex:1;border:0;background:none;padding:0;cursor:pointer;text-align:left;font-size:11.5px;color:var(--tx2)}
+.tl button i{display:block;height:4px;border-radius:2px;background:#d9dce3;margin-bottom:6px;overflow:hidden}
+.tl button i b{display:block;height:100%;width:0;background:var(--pri)}
+.tl button.on{color:var(--tx);font-weight:500}
+.tl button:hover{color:var(--pri7)}
+</style>
+<nav class="tl" id="tl" aria-label="Главы"></nav>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const BRAIN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3 3 3 0 0 0 3-2V6a2.5 2.5 0 0 0-3-2zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3 3 3 0 0 1-3-2"/></svg>';
+const MSG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>';
+const WRN='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d48e00" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>';
+const OKI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2fa56b" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>';
+
+/* ---------- engine ---------- */
+let RUN=0,FAST=false,PAUSED=false,CALLSEC=0,CALLON=false;
+class Abort extends Error{}
+const chk=t=>{if(t!==RUN)throw new Abort();};
+async function wait(ms,t){if(FAST){chk(t);return;}let left=ms;while(left>0){chk(t);await new Promise(r=>setTimeout(r,50));if(!PAUSED)left-=50;}chk(t);}
+setInterval(()=>{if(CALLON&&!PAUSED&&!FAST){CALLSEC++;drawClock();}},1000);
+function drawClock(){if(CALLON)$('#cStT').textContent='Идёт разговор · '+Math.floor(CALLSEC/60)+':'+String(CALLSEC%60).padStart(2,'0');}
+
+/* call side */
+let waveT=null;
+function initWave(){const w=$('#wave');w.querySelectorAll('s').forEach(s=>s.remove());for(let i=0;i<46;i++)w.appendChild(document.createElement('s'));}
+function speaking(who){clearInterval(waveT);const bars=[...$('#wave').querySelectorAll('s')];$('#wWho').textContent=who?who==='c'?'Говорит клиент':'Говорит оператор':'—';
+ const col=who==='c'?'#9b7fd1':'#1e74b7';
+ if(!who||FAST){bars.forEach(b=>{b.style.height='4px';b.style.background='#cfd3dc';});return;}
+ waveT=setInterval(()=>{if(PAUSED)return;bars.forEach(b=>{b.style.height=(4+Math.random()*20)+'px';b.style.background=col;});},110);}
+function scrollEnd(el){el.scrollTop=el.scrollHeight;}
+async function say(who,text,t,opt={}){
+ const tr=$('#tr');const d=document.createElement('div');d.className='ln '+who+(opt.ai?' ai':'');
+ d.innerHTML=`<span class="w">${who==='c'?'Клиент':'Оператор'}</span><p></p>${opt.ai?'<span class="tg">по подсказке AI</span>':''}`;
+ tr.appendChild(d);const p=d.querySelector('p');
+ if(FAST){p.textContent=text;scrollEnd(tr);return;}
+ speaking(who);CALLSEC+=0;
+ const words=text.split(' ');for(let i=0;i<words.length;i++){p.textContent=words.slice(0,i+1).join(' ');scrollEnd(tr);await wait(opt.rate||150,t);}
+ speaking(null);await wait(350,t);
+}
+function sysLine(text){const d=document.createElement('div');d.className='ln sys';d.textContent=text;$('#tr').appendChild(d);scrollEnd($('#tr'));}
+
+/* assistant side */
+const chat=()=>$('#chat');
+function add(html){const w=document.createElement('div');w.innerHTML=html.trim();const el=w.firstChild;chat().appendChild(el);return el;}
+async function show(el,t){ // scroll chat so element visible
+ const c=chat();const target=Math.max(0,Math.min(el.offsetTop-12,c.scrollHeight-c.clientHeight));
+ if(FAST){c.scrollTop=target;return;}
+ const s=c.scrollTop,dt=target-s;if(Math.abs(dt)<4)return;
+ for(let i=1;i<=12;i++){c.scrollTop=s+dt*(i/12)*(2-i/12);await wait(25,t);}
+}
+async function ensure(el,t){const c=chat();const r=el.getBoundingClientRect(),cr=c.getBoundingClientRect();if(r.top<cr.top+8||r.bottom>cr.bottom-8){const target=Math.max(0,Math.min(c.scrollTop+(r.top-cr.top)-cr.height/2+r.height/2,c.scrollHeight-c.clientHeight));if(FAST){c.scrollTop=target;return;}const s=c.scrollTop,dt=target-s;for(let i=1;i<=12;i++){c.scrollTop=s+dt*(i/12)*(2-i/12);await wait(25,t);}}}
+async function click(el,t){
+ await ensure(el,t);
+ const cur=$('#cur'),dev=$('.dev').getBoundingClientRect(),r=el.getBoundingClientRect();
+ cur.style.left=(r.left-dev.left+r.width/2)+'px';cur.style.top=(r.top-dev.top+r.height/2)+'px';
+ if(!FAST){await wait(620,t);cur.classList.remove('clk');void cur.offsetWidth;cur.classList.add('clk');el.classList.add('prs');await wait(220,t);el.classList.remove('prs');}
+}
+async function typing(t,ms=900){const el=add(`<div class="m"><span class="a">${BRAIN}</span><div class="bb"><div class="dots"><s></s><s></s><s></s></div></div></div>`);await show(el,t);await wait(ms,t);el.remove();}
+async function typeInput(text,t){const i=$('#inp');i.classList.add('f');$('#send').classList.add('on');if(FAST){i.textContent=text;return;}for(let k=1;k<=text.length;k++){i.textContent=text.slice(0,k);await wait(45,t);}}
+function clearInput(){const i=$('#inp');i.classList.remove('f');i.textContent='Опиши ситуацию клиента…';$('#send').classList.remove('on');}
+async function opMsg(text,t){const el=add(`<div class="m op"><div class="bb">${text}</div></div>`);await show(el,t);await wait(500,t);return el;}
+const chip=(s,on)=>`<span class="chip${on?' on':''}" data-c="${s}">${s}</span>`;
+const q=(el,s)=>el.querySelector(`[data-c="${s}"]`);
+async function reading(scr,who,text,t){scr.classList.add('read');await ensure(scr,t);await say('o',text,t,{ai:true,rate:130});scr.classList.remove('read');}
+
+/* ---------- script ---------- */
+const CH=[
+ ['start','Знакомство'],['sym','Симптомы'],['clar','Уточнения'],['diag','Заболевание и продукт'],['obj','Возражение'],['order','Заказ'],['wrap','Итоги']
+];
+const STEPS={
+ async start(t){
+  $('#cSt').className='cst ring';$('#cStT').textContent='Звонит…';
+  add(`<div class="m"><span class="a">${BRAIN}</span><div class="bb">Выбери симптом или просто опиши ситуацию текстом</div></div>`);
+  await wait(1300,t);
+  $('#cSt').className='cst live';CALLON=true;CALLSEC=0;drawClock();$('#cAv').textContent='М';$('#cNm').textContent='Мадина';
+  sysLine('Звонок принят');
+  await say('o','Ассалому алейкум! Меня зовут Азиз. Слушаю вас.',t);
+  await say('c','Ва алейкум ассалом, Азиз-ока. Мадина я. Как у вас дела, здоровье как?',t);
+  const gr=add(`<div class="cd"><h4><span style="color:var(--navy)">${BRAIN}</span>Начни с тёплого общения</h4><div class="sub">Клиент не спешит к жалобе — спроси о здоровье и близких, потом переходи к делу</div>
+   <div class="scr" id="s0a"><div class="l">${MSG}Можно сказать так:</div><p>«Рахмат, Мадина-опа, у меня всё хорошо, худо хохласа. А как вы сами? Как дети, как внуки — все ли здоровы?»</p></div></div>`);
+  await show(gr,t);await wait(500,t);
+  await reading($('#s0a'),'o','Рахмат, Мадина-опа, у меня всё хорошо, худо хохласа. А как вы сами? Как дети, как внуки — все ли здоровы?',t);
+  await say('c','Худо хохласа, все здоровы. Внук младший в школу пошёл, каждый вечер мне звонит, рассказывает всё.',t);
+  const g2=document.createElement('div');g2.className='scr';g2.id='s0b';g2.innerHTML=`<div class="l">${MSG}Можно ответить так:</div><p>«Ой, как хорошо, опа! Пусть растёт здоровым и умным. А вы сами как себя чувствуете?»</p>`;gr.appendChild(g2);await ensure(g2,t);await wait(400,t);
+  await reading(g2,'o','Ой, как хорошо, опа! Пусть растёт здоровым и умным. А вы сами как себя чувствуете?',t);
+  await say('c','Да вот, Азиз-ока, неделя уже живот у меня болит. Что-нибудь подобрать хочу.',t);
+ },
+ async sym(t){
+  const sy=['Боль в животе','Боль в суставах','Паразитарные признаки','Вздутие','Запор','Диарея','Ночной зуд','Тошнота/рвота','Температура','Одышка','Хроническая усталость','Головные боли','Боль в сердце','Онемение','Слабость','Боли после еды'];
+  const pk=add(`<div class="cd" id="pk"><h4>Добавить теги в текст:</h4><div class="chips">${sy.map(s=>chip(s)).join('')}</div><div class="btn g">Показать все симптомы</div><div class="btn dis" id="pkSend">Отправить</div></div>`);
+  await show(pk,t);await wait(400,t);
+  await click(q(pk,'Боль в животе'),t);q(pk,'Боль в животе').classList.add('on');$('#pkSend').className='btn p';
+  await wait(300,t);await click($('#pkSend'),t);$('#pkSend').className='btn dis';
+  await opMsg('Клиент жалуется на: Боль в животе',t);
+ },
+ async clar(t){
+  await typing(t,800);
+  const G=[['Где именно боль?',['Верх живота','Низ живота','Слева','Справа','По всему животу']],['Когда возникает?',['Натощак','После еды','Ночью','Постоянно']],['Температура есть?',['Нет','До 37.5°C','37.5–38°C','Выше 38°C']],['Есть ли кровь в стуле или рвоте?',['Нет ','Да']]];
+  const cl=add(`<div class="cd"><h4>Подсказки для уточнения</h4><div class="sub">Можно выбрать один-два пункта или пропустить блок</div>${G.map(g=>`<div class="q">${g[0]}</div><div class="chips">${g[1].map(s=>chip(s)).join('')}</div>`).join('')}<div class="btn g">Пропустить уточнения</div></div>`);
+  await show(cl,t);
+  await say('o','Понял вас, опа. Подскажите, где именно болит и когда это обычно начинается?',t);
+  await say('c','Справа, ока, и после еды всегда болит.',t);
+  await click(q(cl,'Справа'),t);q(cl,'Справа').classList.add('on');
+  await click(q(cl,'После еды'),t);q(cl,'После еды').classList.add('on');
+  await say('o','Температура есть, опа?',t);
+  await say('c','Небольшая, ока, тридцать семь и два есть.',t);
+  await click(q(cl,'До 37.5°C'),t);q(cl,'До 37.5°C').classList.add('on');
+  await say('o','Крови в стуле или при рвоте не было?',t);
+  await say('c','Нет, ока, такого не было.',t);
+  await click(q(cl,'Нет '),t);q(cl,'Нет ').classList.add('on');
+  await wait(300,t);
+  await opMsg('Клиент жалуется на: Боль в животе справа, после еды, температура до 37.5°C, крови нет',t);
+ },
+ async diag(t){
+  await typing(t,1300);
+  const dg=add(`<div class="cd"><h4><span style="color:var(--navy)">${BRAIN}</span>Часто в таких случаях<span style="margin-left:auto">${OKI}</span></h4>
+  <div class="inner"><b>Гастрит</b><div class="d">Воспаление слизистой оболочки желудка. Проявляется болью в верхней части живота, тошнотой, изжогой.</div>
+  <div class="scr" id="s1"><div class="l">${MSG}Можно объяснить так:</div><p>«Опа, похоже, что слизистая желудка воспалилась. Это можно мягко поддержать натуральными средствами. Давайте вместе подберём то, что подойдёт именно вам.»</p></div>
+  <div class="btn s">Болезнь не подходит</div></div>
+  <div class="inner"><b>Нутва комплекс</b><div class="scr" id="s2"><div class="l">${MSG}Можно объяснить так:</div><p>«Есть хороший натуральный комплекс — Нутва. Он бережно восстанавливает желудок и снимает воспаление. Курс три месяца, опа.»</p></div>
+  <div class="warn">${WRN}<span>Противопоказания: беременность, обострение язвы. Уточни у клиента перед оформлением.</span></div>
+  <div class="row">Детали продукта<span>›</span></div><div class="btn p" id="toOrder">Перейти к оформлению</div></div></div>`);
+  await show(dg,t);await wait(700,t);
+  await reading($('#s1'),'o','Опа, похоже, что слизистая желудка воспалилась. Это можно мягко поддержать натуральными средствами. Давайте вместе подберём то, что подойдёт именно вам.',t);
+  await say('c','Хоп, давайте, да.',t);
+  await reading($('#s2'),'o','Есть хороший натуральный комплекс — Нутва. Он бережно восстанавливает желудок и снимает воспаление. Курс три месяца, опа.',t);
+  const w=dg.querySelector('.warn');w.style.background='#fff8e1';w.style.borderRadius='6px';w.style.padding='6px';await ensure(w,t);
+  await say('o','Опа, один вопрос для вашей безопасности: язва сейчас не беспокоила? Лекарств каких-то сейчас не принимаете?',t,{ai:true});
+  w.style.background='';w.style.padding='';
+  await say('c','Нет, ока, ничего такого.',t);
+ },
+ async obj(t){
+  await say('c','А побочка не будет, ока? Боюсь я немного, в моём возрасте.',t);
+  await click($('#inp'),t);await typeInput('боюсь побочек',t);await wait(300,t);await click($('#send'),t);clearInput();
+  await opMsg('Клиент уточняет: боюсь побочек',t);
+  await typing(t,1000);
+  const an=add(`<div class="cd"><h4><span style="color:var(--navy)">${BRAIN}</span>Ответ на возражение</h4>
+   <div class="scr" id="s3"><div class="l">${MSG}Можно объяснить так:</div><p>«Понимаю вас, опа, это нормально — беспокоиться. Мы не лечим и не вмешиваемся в то, что назначил врач. Комплекс только мягко поддерживает желудок.»</p></div>
+   <div class="btn p" id="calm">Клиент успокоен</div><div class="btn s">Клиент не готов</div><div class="btn e">Консультация с врачом</div></div>`);
+  await show(an,t);await wait(500,t);
+  await reading($('#s3'),'o','Понимаю вас, опа, это нормально — беспокоиться. Мы не лечим и не вмешиваемся в то, что назначил врач. Комплекс только мягко поддерживает желудок.',t);
+  await say('c','Ну хорошо, ока, раз вы так говорите — пробовать будем.',t);
+  await click($('#calm'),t);
+  await click($('#toOrder'),t);
+  await opMsg('Клиент согласен, можно оформлять заказ',t);
+ },
+ async order(t){
+  await typing(t,700);
+  const F=[['Город','Ташкент'],['Улица','Таффакур'],['Дом','3'],['Подъезд','1'],['Квартира','12'],['Дата доставки','13.12'],['Телефон','+998 90 817 23 30',1]];
+  const of=add(`<div class="cd"><h4>Детали заказа</h4>
+   <div class="scr" id="s4"><div class="l">${MSG}Можно объяснить так:</div><p>«Чтобы почувствовать результат, опа, лучше пройти весь курс — три пачки на три месяца.»</p></div>
+   <div class="cnt"><div class="cv"><span>−</span><b id="qty">1</b><span id="plus">+</span></div>пачки · рекомендуемый курс 3 месяца</div>
+   <div class="fg">${F.map((f,i)=>`<label class="fl${f[2]?' w':''}">${f[0]}<div id="f${i}">${f[2]?f[1]:''}</div></label>`).join('')}</div>
+   <div class="btn p" id="save">Сохранить данные</div></div>`);
+  await show(of,t);
+  await reading($('#s4'),'o','Чтобы почувствовать результат, опа, лучше пройти весь курс — три пачки на три месяца.',t);
+  await say('c','Хоп, три так три.',t);
+  for(const n of [2,3]){await click($('#plus'),t);$('#qty').textContent=n;}
+  await say('o','Куда привезти, опа?',t);
+  const addr=say('c','Ташкент, ока, улица Таффакур, дом три, подъезд один, квартира двенадцать.',t);
+  const fill=async(i,v)=>{const el=$('#f'+i);await click(el,t);el.classList.add('f');if(FAST){el.textContent=v;}else for(let k=1;k<=v.length;k++){el.textContent=v.slice(0,k);await wait(55,t);}el.classList.remove('f');};
+  await addr;
+  for(let i=0;i<5;i++) await fill(i,F[i][1]);
+  await say('o','Когда вам удобно получить, опа?',t);
+  await say('c','В субботу, тринадцатого. Дома я буду, внуки как раз придут.',t);
+  await fill(5,'13.12');
+  await say('o','Номер для связи оставим этот, с которого звоните?',t);
+  await say('c','Да, ока, этот номер.',t);
+  await click($('#save'),t);
+  await typing(t,600);
+  const sm=add(`<div class="cd"><h4>Повторить заказ клиенту</h4><div class="scr" id="s5"><div class="l">${MSG}Можно объяснить так:</div><p>«Мадина-опа, давайте ещё раз проверим: Нутва комплекс, курс на 3 месяца (3 пачки). Привезём по адресу: Ташкент, ул. Таффакур, дом 3, подъезд 1, кв. 12 — 13 декабря. Номер для связи: +998 90 817 23 30. Всё правильно?»</p></div><div class="btn s">Изменить</div><div class="btn p" id="fin">Подтвердить и завершить звонок</div></div>`);
+  await show(sm,t);
+  await reading($('#s5'),'o','Мадина-опа, давайте ещё раз проверим: Нутва комплекс, курс на три месяца, три пачки. Привезём на Таффакур, дом три, подъезд один, квартира двенадцать — тринадцатого декабря. Всё правильно?',t);
+  await say('c','Да, всё правильно. Рахмат вам большой, Азиз-ока!',t);
+  await say('o','Вам спасибо, Мадина-опа! Будьте здоровы, берегите себя. Привет внукам!',t);
+  await say('c','Дай бог вам здоровья, ока. Звоните, не забывайте вы нас!',t);
+  await click($('#fin'),t);
+  CALLON=false;$('#cSt').className='cst';$('#cStT').textContent='Звонок завершён · '+Math.floor(CALLSEC/60)+':'+String(CALLSEC%60).padStart(2,'0');speaking(null);sysLine('Звонок завершён');
+ },
+ async wrap(t){
+  const dur=Math.max(1,Math.round(CALLSEC/60));
+  const sd=add(`<div class="sysd">Звонок завершён · ${dur} мин</div>`);
+  await typing(t,900);sd.scrollIntoView;
+  const wu=add(`<div class="cd"><h4><span style="color:var(--navy)">${BRAIN}</span>Итоги звонка</h4>
+   <div class="scr" style="margin-top:0"><div class="l" style="font-weight:400;color:var(--tx2);font-size:12px">Мадина · новый клиент · первичный звонок · ${dur} мин</div><p>Боль в животе справа после еды → гастрит. Возражение «боюсь побочек» отработано. Оформлен Нутва комплекс, 3 пачки, доставка 13 декабря.</p></div>
+   <div class="q">Результат звонка *</div><div class="sub" style="margin:0 0 6px">AI отметил по ходу разговора — проверь и поправь, если нужно</div>
+   <div class="chips">${['Продажа','Перезвонить','Перевод на врача','Отказ','Без результата'].map((s,i)=>chip(s,i===0)).join('')}</div>
+   <div class="sw"><i></i>Запланировать следующий контакт</div>
+   <div class="fg"><label class="fl">Когда<div>16 декабря</div></label><label class="fl">Повод<div>Как самочувствие</div></label></div>
+   <div class="btn p" id="next">Сохранить и к следующему звонку</div></div>`);
+  await show(wu,t);await wait(1600,t);
+  await click($('#next'),t);await wait(300,t);
+  if(!FAST){const d=document.createElement('div');d.className='done';d.innerHTML=`${OKI.replace('16','40').replace('16','40')}<b>Заказ оформлен</b><span>Звонок ${dur} мин: симптомы → уточнения → заболевание и продукт → возражение → заказ. Ассистент подсказывал на каждом шаге.</span>`;$('.dev').appendChild(d);await wait(3500,t);}
+ }
+};
+
+/* ---------- player ---------- */
+let CUR=0;
+function reset(){
+ $('#chat').innerHTML='';$('#tr').innerHTML='';clearInput();CALLON=false;CALLSEC=0;speaking(null);
+ $('#cSt').className='cst ring';$('#cStT').textContent='Звонит…';$('#cAv').textContent='?';$('#cNm').textContent='Входящий звонок';
+ document.querySelectorAll('.done').forEach(d=>d.remove());const c=$('#cur');c.style.left='300px';c.style.top='700px';
+}
+function drawTL(){document.querySelectorAll('#tl button').forEach((b,i)=>{b.classList.toggle('on',i===CUR);b.querySelector('b').style.width=i<CUR?'100%':i===CUR?'50%':'0';});}
+async function play(from=0){
+ const t=++RUN;reset();
+ try{
+  if(from>0){FAST=true;for(let i=0;i<from;i++){await STEPS[CH[i][0]](t);}FAST=false;CALLSEC=[0,45,70,115,170,215,285][from];CALLON=from<6;if(from<6){$('#cSt').className='cst live';drawClock();}else{$('#cSt').className='cst';$('#cStT').textContent='Звонок завершён · 4:45';}}
+  for(let i=from;i<CH.length;i++){CUR=i;drawTL();await STEPS[CH[i][0]](t);}
+  CUR=CH.length;drawTL();await wait(600,t);play(0);
+ }catch(e){FAST=false;if(!(e instanceof Abort))console.error(e);}
+}
+$('#tl').innerHTML=CH.map((c,i)=>`<button data-i="${i}"><i><b></b></i>${c[1]}</button>`).join('');
+$('#tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;PAUSED=false;setBtn();play(+b.dataset.i);};
+function setBtn(){$('#bPlay').textContent=PAUSED?'▶ Продолжить':'❚❚ Пауза';}
+$('#bPlay').onclick=()=>{PAUSED=!PAUSED;setBtn();};
+$('#bRe').onclick=()=>{PAUSED=false;setBtn();play(0);};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('#bPlay').click();}});
+initWave();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){PAUSED=false;}
+play(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мои заявки</title>
+
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { margin: 0; background:transparent; display:flex; justify-content:center; padding:24px 12px; box-sizing:border-box; font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; }
+  a { text-decoration: none; }
+  .phone-frame { border-radius: 44px;  overflow:hidden; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+  .sk { animation: pulse 1.4s ease-in-out infinite; background: rgba(15,23,42,.06); }
+  .field-row { cursor: text; }
+  .field-row:focus-within { border-bottom-color: var(--status-success-ink) !important; }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:radial-gradient(120% 60% at 15% 0%, rgba(16,185,129,.22), transparent 60%), radial-gradient(100% 50% at 100% 0%, rgba(14,165,233,.16), transparent 55%), linear-gradient(180deg,#07130f 0%, #0b1220 100%);font-family:-apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;display:flex;flex-direction:column;overflow:hidden" data-theme="dark">
+  <div style="padding:32px 24px 2px 24px">
+    <h1 style="margin:0;font-size:27px;font-weight:800;letter-spacing:-0.02em;color:var(--ink)">Заявки</h1>
+    <p style="margin:8px 0 0 0;font-size:13px;color:var(--muted);line-height:1.4">Статус ваших заявок на автокредит — и новая заявка в любой момент</p>
+  </div>
+  <div style="flex:1;padding:18px 24px 0 24px;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+    <a href="ApplicationDetail.html" style="display:block;background:var(--surface);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--surface-border);border-radius:26px;padding:16px;box-shadow:inset 0 1px 0 var(--inset-highlight), 0 18px 36px rgba(15,23,42,.08)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:40px;height:40px;border-radius:14px;background:var(--pill-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.2 1.8"></path></svg>
+        </div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+          <span style="font-weight:700;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">Электромобиль</span>
+          <span style="font-size:12px;font-weight:600;color:var(--pill-ink);letter-spacing:.01em">На рассмотрении</span>
+        </div>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa6a1" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </div>
+      <div style="margin-left:52px;margin-top:8px">
+        <span style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap">20% · 36 мес · 350 000 000 сум</span>
+      </div>
+    </a>
+    <div style="background:var(--surface);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--surface-border);border-radius:26px;padding:16px;box-shadow:inset 0 1px 0 var(--inset-highlight), 0 18px 36px rgba(15,23,42,.08)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:40px;height:40px;border-radius:14px;background:rgba(4,120,87,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+          <span style="font-weight:700;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">Вторичный рынок</span>
+          <span style="font-size:12px;font-weight:600;color:#047857;letter-spacing:.01em">Одобрено</span>
+        </div>
+      </div>
+      <div style="margin-left:52px;margin-top:8px">
+        <span style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap">27% · 24 мес · 120 000 000 сум</span>
+      </div>
+    </div>
+    <div style="background:var(--surface);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--surface-border);border-radius:26px;padding:16px;box-shadow:inset 0 1px 0 var(--inset-highlight), 0 18px 36px rgba(15,23,42,.08)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:40px;height:40px;border-radius:14px;background:rgba(217,119,6,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="13"></line><circle cx="12" cy="16.3" r="0.6" fill="#92400e" stroke="none"></circle></svg>
+        </div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+          <span style="font-weight:700;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">Первичный рынок</span>
+          <span style="font-size:12px;font-weight:600;color:var(--status-warning-ink);letter-spacing:.01em">Не одобрено</span>
+        </div>
+      </div>
+      <div style="margin-left:52px;margin-top:8px">
+        <span style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap">25% · 48 мес · 80 000 000 сум</span>
+      </div>
+    </div>
+  </div>
+  <div style="padding:18px 24px 12px 24px">
+    <a href="Intro.html" style="display:block;width:100%;box-sizing:border-box;background:linear-gradient(180deg,#059669 0%,#047857 100%);color:#ffffff;text-align:center;border-radius:999px;padding:16px 0;font-weight:700;font-size:15px;letter-spacing:0.01em;border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 14px 26px rgba(4,120,87,.32)">Подать новую заявку</a>
+  </div>
+  
+</div>
+</div>
+<script>document.addEventListener("click",function(e){if(parent===window)return;var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(!/^[A-Za-z0-9]+\.html$/.test(h))return;e.preventDefault();parent.postMessage({ipak:"go",to:h.slice(0,-5)},"*")},true)</script></body>
+</html>
