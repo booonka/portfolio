@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="ru"><head><title>Редполитика</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(../../fonts/inter-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;src:url(../../fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+:root{color-scheme:dark;--figma-color-bg:#272727;--figma-color-bg-secondary:#313131;--figma-color-bg-tertiary:#3c3c3c;--figma-color-border:#3c3c3c;--figma-color-text:#fff;--figma-color-text-secondary:#bebebe;--figma-color-bg-brand:#2883df}
+.grip{display:none}#toast{border:1px solid #6a6a6a}
+
+*{box-sizing:border-box}
+:root{--bg:var(--figma-color-bg,#fff);--bg2:var(--figma-color-bg-secondary,#f5f5f5);--bg3:var(--figma-color-bg-tertiary,#e8e8e8);--bd:var(--figma-color-border,#e2e2e2);--tx:var(--figma-color-text,#1e1e1e);--tx2:var(--figma-color-text-secondary,#7a7a7a);--ac:var(--figma-color-bg-brand,#0d99ff)}
+body{margin:0;font:12px/1.5 Inter,system-ui,sans-serif;color:var(--tx);background:var(--bg);padding-bottom:64px}
+button{font:inherit;color:inherit;background:var(--bg2);border:1px solid transparent;border-radius:8px;padding:6px 12px;cursor:pointer;transition:background .12s}
+button:hover{background:var(--bg3)}
+button.pri{background:var(--ac);color:#fff;font-weight:600}
+button.pri:hover{filter:brightness(.92)}
+button.pri:disabled{opacity:.35;cursor:default;filter:none}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:none;color:var(--tx2);padding:3px 8px;font-size:11px}
+button.ghost:hover{background:var(--bg2);color:var(--tx)}
+button.lnk{border:0;background:none;padding:0 2px;color:var(--ac)}
+button.lnk:hover{background:none;text-decoration:underline}
+textarea,input[type=text]{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;resize:vertical}
+textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+input[type=checkbox]:not(.sw){appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;cursor:pointer;flex:none;border:1.5px solid rgba(128,128,128,.8);border-radius:6px;background:rgba(128,128,128,.1);position:relative;transition:background .12s,border-color .12s,transform .08s}
+input[type=checkbox]:not(.sw):hover{border-color:var(--ac)}
+input[type=checkbox]:not(.sw):active{transform:scale(.92)}
+input[type=checkbox]:not(.sw):checked,input[type=checkbox]:not(.sw):indeterminate{background:var(--ac);border-color:var(--ac)}
+input[type=checkbox]:not(.sw):checked::after{content:"";position:absolute;left:5px;top:1.5px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+input[type=checkbox]:not(.sw):indeterminate::after{content:"";position:absolute;left:3.5px;top:7px;width:8px;height:2px;border-radius:1px;background:#fff}
+input[type=checkbox]:not(.sw):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input.sw{appearance:none;-webkit-appearance:none;width:32px;height:18px;border-radius:9px;background:var(--bg3);position:relative;transition:background .15s}
+input.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+input.sw:checked{background:var(--ac)}input.sw:checked::after{left:16px}
+.tabs{display:flex;gap:4px;padding:8px 12px;position:sticky;top:0;background:var(--bg);z-index:3;border-bottom:1px solid var(--bd)}
+.tabs button{background:none;color:var(--tx2);padding:5px 12px;border-radius:16px;font-weight:500}
+.tabs button.on{background:var(--bg2);color:var(--tx)}
+.tabs .pill{background:none;padding:0;margin-left:2px;border-radius:0;color:inherit;opacity:.65;font-weight:600}
+.pad{padding:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--tx2)}
+h4{margin:0 0 6px;font-size:12px;font-weight:600}
+.seg{display:flex;background:var(--bg2);border-radius:10px;padding:3px;gap:2px}
+.seg label{flex:1;text-align:center;padding:5px 6px;border-radius:8px;cursor:pointer;color:var(--tx2);font-weight:500}
+.seg input{display:none}
+.seg label:has(input:checked){background:var(--bg);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.chip{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--bd);border-radius:14px;padding:3px 10px;cursor:pointer;color:var(--tx2)}
+.chip input{display:none}
+.chip:has(input:checked){background:var(--bg2);color:var(--tx);border-color:var(--ac)}
+.chip:has(input:checked)::before{content:"✓";color:var(--ac);font-weight:700}
+.stats{display:flex;gap:8px;margin:12px 0 4px}
+.stat{flex:1;background:var(--bg2);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:18px;line-height:1.2}
+.grp{background:var(--bg);border:1px solid var(--bd);border-radius:12px;margin:8px 0;overflow:hidden}
+.gh{display:flex;gap:8px;align-items:center;padding:10px 12px;cursor:pointer}
+.gh:hover{background:var(--bg2)}
+.gh .t{flex:1;min-width:0;font-weight:600}
+.code{background:var(--bg3);border-radius:6px;padding:1px 6px;font-weight:600;font-size:11px}
+.pill{background:var(--bg3);border-radius:10px;padding:0 8px;font-size:11px;font-weight:600}
+.gbody{padding:0 8px 8px}
+.card{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--bg)}
+.ctop{display:flex;gap:8px;align-items:flex-start}
+.cmsg{flex:1;min-width:0;font-weight:500}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#aaa}
+.sev-error .dot{background:#f24822}.sev-warn .dot{background:#ffa629}.sev-review .dot{background:#8a8aff}
+.pv{white-space:pre-wrap;word-break:break-word;margin:6px 0 0;padding:6px 8px;border-radius:8px;background:var(--bg2);font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.pv{color:var(--tx)}.pv.to{background:rgba(48,190,90,.16)}
+.found{background:rgba(242,72,34,.30);color:inherit;border-radius:3px;padding:0 1px}
+.fixed{background:rgba(48,190,90,.38);color:inherit;border-radius:3px;padding:0 1px}
+.nb{color:#999}
+.cact{display:flex;gap:2px;margin:6px -6px 0;flex-wrap:wrap}
+.locs{margin:6px 0 0;padding:6px 8px;background:var(--bg2);border-radius:8px}
+.loc{display:flex;gap:8px;align-items:center;padding:3px 0}
+.loc a{flex:1;cursor:pointer;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc a:hover{color:var(--ac);text-decoration:underline}
+.bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+#toast{position:fixed;left:12px;right:12px;bottom:72px;background:#222;color:#fff;padding:9px 12px;border-radius:10px;display:none;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.note{background:var(--bg2);border-radius:10px;padding:9px 11px;margin:8px 0}
+.note.warn{background:rgba(255,166,41,.2);color:var(--tx)}
+.empty{text-align:center;padding:30px 16px;color:var(--tx2)}
+.empty b{display:block;font-size:14px;color:var(--tx);margin-bottom:4px}
+.var{margin-top:8px;padding:10px;background:var(--bg2);border-radius:10px}
+.actbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--bd);padding:10px 12px;display:flex;gap:8px;align-items:center;z-index:4}
+.actbar .pri{flex:1}
+.lg{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:8px}
+.ricon{display:inline-flex;flex-direction:row-reverse;align-items:center;gap:6px;padding:4px 6px;background:none;color:var(--tx2);border-radius:8px;max-width:26px;overflow:hidden;white-space:nowrap;transition:max-width .22s ease,background .12s}
+.ricon svg{flex:none}
+.ricon span{opacity:0;transition:opacity .15s;font-size:11px}
+.ricon:hover,.ricon:focus-visible{max-width:180px;background:var(--bg3);color:var(--tx)}
+.ricon:hover span,.ricon:focus-visible span{opacity:1}
+.chg{margin-top:8px;padding:8px 10px;background:var(--bg2);border-radius:8px}
+.setrow{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}
+.setrow span{flex:1}
+.sec{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--bg3);border-top-color:var(--ac);border-radius:50%;animation:sp .7s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:8}
+#ov::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:.82}
+#ov div{position:relative;display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-weight:500}
+.grip{position:fixed;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;z-index:12;opacity:.55}
+.grip:hover{opacity:1}
+.grip::before{content:"";position:absolute;right:3px;bottom:3px;width:10px;height:10px;background:linear-gradient(135deg,transparent 0 45%,var(--tx2) 45% 55%,transparent 55% 70%,var(--tx2) 70% 80%,transparent 80%)}
+</style></head><body>
+<div class="tabs"><button data-act="tab" data-v="check" class="on">Проверка</button><button data-act="tab" data-v="log">Лог <span class="pill" id="logN">0</span></button><button data-act="tab" data-v="set">Настройки</button></div>
+<div id="t-check"></div><div id="t-log" hidden></div><div id="t-set" hidden></div>
+<div id="toast"></div><div class="grip" id="grip" title="Потяните, чтобы изменить размер окна"></div><div id="ov"><div><i class="spin"></i><span id="ovt"></span></div></div>
+<script>/*
+ * Редполитика: движок проверок текста.
+ * Без зависимостей. Работает в Node, в браузере и в плагине Figma.
+ *
+ *   const RP = require('./engine').init(require('../core/checks.json'));
+ *   RP.check('Загрузка…')            -> список нарушений
+ *   RP.fix('Для юридических лиц')    -> { text, changes }
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.RP = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var NB = ' ';
+  var NBH = '‑';
+  var SEV_ORDER = { info: 0, review: 1, warn: 2, error: 3 };
+  var LAT2CYR = { A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х', Y: 'У',
+                  a: 'а', c: 'с', e: 'е', o: 'о', p: 'р', x: 'х', y: 'у' };
+
+  var spec = null, compiled = [];
+
+  function hasCyr(s) { return /[А-Яа-яЁё]/.test(s); }
+
+  // ---------- замены, которым нужна логика ----------
+  var REPLACE = {
+    lower: function (m) { return m[0].toLowerCase(); },
+    upper: function (m) { return m[0].toUpperCase(); },
+    spacesToNb: function (m) { return m[0].replace(/ /g, NB); },
+    groupDigits: function (m) { return m[0].replace(/\B(?=(\d{3})+(?!\d))/g, NB); },
+    dotToComma: function (m) { return m[0].replace('.', ','); },
+    latinUnit: function (m) {
+      return { kb: 'КБ', mb: 'МБ', gb: 'ГБ', tb: 'ТБ' }[m[0].toLowerCase()] || null;
+    },
+    rangeNb: function (m) {
+      if (m[2] === NB && m[3] === NB) return null;
+      return m[1] + NB + '–' + NB + m[4];
+    },
+    signNoSpace: function (m, ctx) {
+      var prev = ctx.line.slice(0, m.index).replace(/[\s ]+$/, '').slice(-1);
+      if (/[\d)]/.test(prev)) return null;
+      return m[1];
+    },
+    dropLastChar: function (m) { return m[0].slice(0, -1); },
+    monthFull: function (m) { return spec.dict.months[m[1].toLowerCase()] || null; },
+    phone: function (m) {
+      var digits = m[0].replace(/\D/g, '');
+      if (digits.length !== 12 || digits.indexOf('998') !== 0) return null;
+      var tail = m[0].match(/[\s ]*$/)[0];
+      var norm = '+998' + NB + digits.slice(3, 5) + NB + digits.slice(5, 8) + NB + digits.slice(8, 10) + NB + digits.slice(10, 12);
+      return norm + tail === m[0] ? null : norm + tail;
+    },
+    card: function (m) {
+      var digits = m[0].replace(/\D/g, '');
+      if (digits.length !== 16) return null;
+      var norm = digits.match(/.{4}/g).join(NB);
+      return norm === m[0] ? null : norm;
+    },
+    yo: function (m) {
+      var w = m[0], low = w.toLowerCase(), to = spec.dict.yo[low];
+      if (!to) return null;
+      if (w.length > 1 && w === w.toUpperCase()) return to.toUpperCase();
+      if (w[0] !== w[0].toLowerCase()) return to[0].toUpperCase() + to.slice(1);
+      return to;
+    },
+    latinBit: function (m) {
+      var map = { K: 'Кбит', M: 'Мбит', G: 'Гбит' };
+      return map[m[1]] + (/\/s$/.test(m[0]) ? '/с' : '');
+    },
+    mixedScript: function (m) {
+      var w = m[0];
+      if (!/[А-Яа-яЁё]/.test(w) || !/[A-Za-z]/.test(w)) return null;
+      var mapped = w.replace(/[A-Za-z]/g, function (c) { return LAT2CYR[c] || c; });
+      if (/[A-Za-z]/.test(mapped)) return { noFix: true };
+      return mapped;
+    }
+  };
+
+  // ---------- построчные проверки ----------
+  var TEXT = {
+    a1: function (text) {
+      var t = text.replace(/[\s\u00a0]+$/, '');
+      if (/\n/.test(t)) return [];
+      var flat = t.replace(/\s*\n\s*/g, ' ').trim();
+      if (!flat || flat.length > 160) return [];
+      if (/…$|\.\.\.$/.test(flat)) return [];
+      if (/^(?:\d+[.)]\s|[•\-–—]\s)/.test(flat)) return [];
+      flat = flat.replace(/(?<![\p{L}])(?:г|ул|д|кв|пр|корп|стр|обл|им|тел|т|руб)\.\s+/gu, function (x) { return x.replace(/\.\s+/, '.\u0001'); });
+      var sentences = flat.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z«„"\d])/u);
+      flat = flat.replace(/\u0001/g, ' ');
+      if (sentences.length === 1) {
+        if (/\.$/.test(flat) && !/(?:т\.\s?д|т\.\s?п|т\.\s?е|и\s?др|и\s?пр|г|ул|д|кв)\.$/.test(flat) && !/^\d+\.$/.test(flat)) {
+          return [{ start: t.length - 1, end: t.length, found: '.', replacement: '', safe: true,
+                    message: 'Одно предложение — без точки' }];
+        }
+      } else if (!/[.!?»)]$/.test(flat)) {
+        return [{ start: t.length, end: t.length, found: '', replacement: '.', safe: false,
+                  message: 'Два предложения и больше — точка в конце тоже' }];
+      }
+      return [];
+    }
+  };
+
+  var LINE = {
+    a1: function (line) {
+      var t = line.replace(/[\s ]+$/, '');
+      var trimmed = t.trim();
+      if (!trimmed || trimmed.length > 120) return [];
+      if (/…|\.\.\.$/.test(trimmed)) return [];
+      var sentences = trimmed.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z«„"\d])/u);
+      var out = [];
+      if (sentences.length === 1) {
+        if (/\.$/.test(trimmed) && !/(?:т\.\s?д|т\.\s?п|т\.\s?е|и\s?др|и\s?пр)\.$/.test(trimmed) && !/^\d+\.$/.test(trimmed)) {
+          out.push({ start: t.length - 1, end: t.length, found: '.', replacement: '', safe: true,
+                     message: 'Одно предложение — без точки' });
+        }
+      } else if (!/[.!?»)]$/.test(trimmed)) {
+        out.push({ start: t.length, end: t.length, found: '', replacement: '.', safe: false,
+                   message: 'Два предложения и больше — точка в конце тоже' });
+      }
+      return out;
+    },
+    d3: function (line) {
+      var parts = line.split(/(?<=[.!?])\s+/);
+      var longest = 0;
+      parts.forEach(function (p) {
+        var n = p.split(/\s+/).filter(function (w) { return /[\p{L}\d]/u.test(w); }).length;
+        if (n > longest) longest = n;
+      });
+      if (longest > 15) {
+        return [{ start: 0, end: line.length, found: line.slice(0, 40) + (line.length > 40 ? '…' : ''),
+                  replacement: null, safe: false, message: 'Предложение длиннее 15 слов (' + longest + ')' }];
+      }
+      return [];
+    }
+  };
+
+  // ---------- сборка ----------
+  function expand(tpl, m) {
+    return tpl.replace(/\{NB\}/g, NB).replace(/\{NBH\}/g, NBH)
+      .replace(/\$(\d|&)/g, function (_, k) { return k === '&' ? m[0] : (m[+k] || ''); });
+  }
+
+  function compile(c) {
+    var o = {};
+    for (var k in c) o[k] = c[k];
+    if (c.pattern) {
+      var f = c.flags || 'u';
+      if (f.indexOf('u') < 0) f += 'u';
+      if (f.indexOf('g') < 0) f += 'g';
+      o.re = new RegExp(c.pattern, f);
+    }
+    if (c.skip) o.skipRe = new RegExp(c.skip, 'iu');
+    if (c.skipCtx) o.skipCtxRe = new RegExp(c.skipCtx, 'iu');
+    if (c.skipBefore) o.skipBeforeRe = new RegExp(c.skipBefore, 'u');
+    if (c.skipLine) o.skipLineRe = new RegExp(c.skipLine, 'u');
+    return o;
+  }
+
+  function init(s) {
+    spec = s;
+    compiled = s.checks.map(compile);
+    return api;
+  }
+
+  function wanted(c, opts) {
+    if (opts.tiers && opts.tiers.indexOf(c.tier) < 0) return false;
+    if (opts.rules && opts.rules.indexOf(c.rule) < 0) return false;
+    if (opts.minSeverity && SEV_ORDER[c.severity] < SEV_ORDER[opts.minSeverity]) return false;
+    return true;
+  }
+
+  function checkLine(line, base, lineNo, opts) {
+    var issues = [];
+    var cyr = hasCyr(line);
+    compiled.forEach(function (c) {
+      if (!wanted(c, opts)) return;
+      if (c.scope === 'ru' && !cyr && /[A-Za-z]/.test(line)) return;
+      if (c.skipLineRe && c.skipLineRe.test(line)) return;
+      function push(start, end, found, repl, safe, message) {
+        issues.push({
+          rule: c.rule, id: c.id, tier: c.tier, severity: c.severity, line: lineNo,
+          start: base + start, end: base + end, found: found,
+          replacement: repl, safe: !!(safe && repl !== null && repl !== found),
+          message: message || c.message, context: line
+        });
+      }
+      if (c.textFn || c.whole) return;
+      if (c.lineFn) {
+        LINE[c.lineFn](line).forEach(function (r) { push(r.start, r.end, r.found, r.replacement, r.safe, r.message); });
+        return;
+      }
+      if (!c.re) return;
+      c.re.lastIndex = 0;
+      var m;
+      while ((m = c.re.exec(line)) !== null) {
+        if (m[0] === '') { c.re.lastIndex++; continue; }
+        var frag = m[0];
+        if (c.maxLen && frag.length > c.maxLen) continue;
+        if (c.skipRe && c.skipRe.test(frag)) continue;
+        if (c.skipCtxRe) {
+          var win = line.slice(Math.max(0, m.index - 12), m.index + frag.length + 12);
+          if (c.skipCtxRe.test(win)) continue;
+        }
+        if (c.skipBeforeRe && c.skipBeforeRe.test(line.slice(0, m.index))) continue;
+        var repl = null;
+        if (c.replaceFn) {
+          var r = REPLACE[c.replaceFn](m, { line: line });
+          // null: нарушения нет; {noFix:true}: нарушение есть, автоисправления нет
+          if (r === null || r === undefined) continue;
+          repl = (typeof r === 'object') ? null : r;
+        } else if (c.replace !== undefined) {
+          repl = expand(c.replace, m);
+        }
+        if (repl !== null && repl === frag) continue;
+        push(m.index, m.index + frag.length, frag, repl, c.safe);
+      }
+    });
+    return issues;
+  }
+
+  function checkText(text, opts) {
+    var issues = [];
+    compiled.forEach(function (c) {
+      if (c.whole && c.re && wanted(c, opts)) {
+        c.re.lastIndex = 0; var wm;
+        while ((wm = c.re.exec(text)) !== null) {
+          if (wm[0] === '') { c.re.lastIndex++; continue; }
+          issues.push({ rule: c.rule, id: c.id, tier: c.tier, severity: c.severity, line: text.slice(0, wm.index).split('\n').length,
+            start: wm.index, end: wm.index + wm[0].length, found: wm[0], replacement: null, safe: false, message: c.message, context: text });
+        }
+        return;
+      }
+      if (!c.textFn || !wanted(c, opts)) return;
+      if (c.scope === 'ru' && !hasCyr(text)) return;
+      TEXT[c.textFn](text).forEach(function (r) {
+        issues.push({
+          rule: c.rule, id: c.id, tier: c.tier, severity: c.severity, line: 1,
+          start: r.start, end: r.end, found: r.found, replacement: r.replacement,
+          safe: !!(r.safe && r.replacement !== r.found), message: r.message || c.message, context: text
+        });
+      });
+    });
+    return issues;
+  }
+
+  function check(text, opts) {
+    opts = opts || {};
+    var lines = String(text).split('\n');
+    var out = [], base = 0;
+    lines.forEach(function (line, i) {
+      out = out.concat(checkLine(line, base, i + 1, opts));
+      base += line.length + 1;
+    });
+    out = out.concat(checkText(text, opts));
+    out.sort(function (a, b) { return a.start - b.start || a.end - b.end; });
+    return out;
+  }
+
+  function fix(text, opts) {
+    opts = opts || {};
+    var changes = [];
+    var cur = String(text);
+    for (var pass = 0; pass < 4; pass++) {
+      var list = check(cur, opts).filter(function (i) { return i.safe; });
+      if (!list.length) break;
+      var chosen = [], lastEnd = -1;
+      list.forEach(function (i) {
+        if (i.start >= lastEnd) { chosen.push(i); lastEnd = i.end; }
+      });
+      for (var k = chosen.length - 1; k >= 0; k--) {
+        var it = chosen[k];
+        cur = cur.slice(0, it.start) + it.replacement + cur.slice(it.end);
+        changes.push({ rule: it.rule, id: it.id, from: it.found, to: it.replacement });
+      }
+    }
+    return { text: cur, changes: changes };
+  }
+
+  var api = {
+    init: init, check: check, fix: fix,
+    get spec() { return spec; },
+    NB: NB, NBH: NBH, SEV_ORDER: SEV_ORDER
+  };
+  return api;
+});
+</script>
+<script>/* Чистая логика панели плагина (без DOM): роли, группировка, применение замен, запрос для ИИ. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.RPUI = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var DEFAULT_ROLEMAP = [
+    '# Часть имени слоя или компонента = роль текста. Первое совпадение с ближайшего к тексту слоя выигрывает.',
+    '# Роли: button, cell, value, title, label. Список составлен по именам компонентов Unio.',
+    'button = button', 'button = btn', 'button = кнопк', 'button = quickaction', 'button = quick action', 'button = floatbar',
+    'cell = cell', 'cell = ячейк', 'cell = column', 'cell = колонк', 'cell = treetable', 'cell = datatable',
+    'value = inforow', 'value = info row', 'value = factoid', 'value = readonly', 'value = onlyread', 'value = значени',
+    'value = value', 'value = badge', 'value = tag', 'value = chip', 'value = status',
+    'title = title', 'title = heading', 'title = header', 'title = заголов',
+    'label = label', 'label = fieldset', 'label = лейбл', 'label = подпис', 'label = tooltip', 'label = hint', 'label = placeholder'
+  ].join('\n');
+
+  var ROLES = ['button', 'cell', 'value', 'title', 'label'];
+
+  function parseRoleMap(text) {
+    var out = [];
+    String(text || '').split('\n').forEach(function (l) {
+      l = l.trim();
+      if (!l || l[0] === '#') return;
+      var i = l.lastIndexOf('=');
+      if (i < 1) return;
+      var part = l.slice(0, i).trim().toLowerCase(), role = l.slice(i + 1).trim().toLowerCase();
+      if (part && ROLES.indexOf(role) >= 0) out.push({ part: part, role: role });
+    });
+    return out;
+  }
+
+  /* chain: имена от самого текста вверх по родителям */
+  function detectRole(chain, map) {
+    for (var i = 0; i < chain.length; i++) {
+      var n = String(chain[i] || '').toLowerCase();
+      for (var j = 0; j < map.length; j++) if (n.indexOf(map[j].part) >= 0) return map[j].role;
+    }
+    return null;
+  }
+
+  function hash(s) {
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function ignoreKey(checkId, text) { return checkId + ':' + hash(text); }
+
+  /* замены без пересечений; от конца к началу */
+  function applyIssues(text, issues) {
+    var list = issues.filter(function (i) { return i.replacement !== null && i.replacement !== undefined; })
+      .sort(function (a, b) { return a.start - b.start || a.end - b.end; });
+    var chosen = [], last = -1;
+    list.forEach(function (i) { if (i.start >= last) { chosen.push(i); last = i.end; } });
+    var cur = text;
+    for (var k = chosen.length - 1; k >= 0; k--) {
+      var it = chosen[k];
+      cur = cur.slice(0, it.start) + it.replacement + cur.slice(it.end);
+    }
+    return { text: cur, applied: chosen };
+  }
+
+  /* минимальная замена посередине: общее начало и конец сохраняют стили слоя */
+  function diffRange(a, b) {
+    var p = 0, la = a.length, lb = b.length;
+    while (p < la && p < lb && a[p] === b[p]) p++;
+    var s = 0;
+    while (s < la - p && s < lb - p && a[la - 1 - s] === b[lb - 1 - s]) s++;
+    return { p: p, del: la - p - s, ins: b.slice(p, lb - s) };
+  }
+
+  /* проверка слоя движком; engine — RP */
+  function analyze(rec, engine, o) {
+    var opts = { role: rec.role || undefined };
+    if (!o.candidates) opts.tiers = ['yes'];
+    var ign = o.ignore;
+    return engine.check(rec.text, opts).filter(function (i) {
+      return !(ign && ign.has(ignoreKey(i.id, rec.text)));
+    });
+  }
+
+  /* группы по правилам; одинаковые замечания в разных слоях сворачиваются в одну строку */
+  function buildGroups(nodes) {
+    var groups = {}, order = [];
+    nodes.forEach(function (n) {
+      (n.issues || []).forEach(function (iss, idx) {
+        var g = groups[iss.rule];
+        if (!g) { g = groups[iss.rule] = { rule: iss.rule, items: {}, order: [], count: 0 }; order.push(iss.rule); }
+        var key = iss.id + '\u0001' + iss.found + '\u0001' + (iss.replacement === null ? '' : iss.replacement) + '\u0001' + n.text;
+        var it = g.items[key];
+        if (!it) {
+          it = g.items[key] = {
+            key: key, checkId: iss.id, message: iss.message, severity: iss.severity, tier: iss.tier,
+            found: iss.found, replacement: iss.replacement, safe: iss.safe, text: n.text, role: n.role, start: iss.start, end: iss.end, locs: []
+          };
+          g.order.push(key);
+        }
+        it.locs.push({ nodeId: n.id, idx: idx });
+        g.count++;
+      });
+    });
+    var sevRank = { error: 0, warn: 1, review: 2, info: 3 };
+    order.sort(function (a, b) { return a < b ? -1 : 1; });
+    order = order.sort(function (a, b) {
+      var A = a.replace(/\d+/g, function (m) { return ('000' + m).slice(-3); }), B = b.replace(/\d+/g, function (m) { return ('000' + m).slice(-3); });
+      return A < B ? -1 : A > B ? 1 : 0;
+    });
+    return order.map(function (r) {
+      var g = groups[r];
+      g.list = g.order.map(function (k) { return g.items[k]; }).sort(function (a, b) {
+        return (sevRank[a.severity] - sevRank[b.severity]) || (b.locs.length - a.locs.length);
+      });
+      return g;
+    });
+  }
+
+  function makeRequest(item, info) {
+    var t = item.text;
+    return [
+      'Перепиши текст интерфейса по правилам Редполитики. Верни 3 варианта: один короче, один с тем же смыслом, один нейтральнее. Смысл не меняй, термины сохрани.',
+      '',
+      'Текст: «' + t + '»',
+      'Роль в интерфейсе: ' + (item.role || 'не определена'),
+      'Правило: ' + info.rule + (info.title ? ' · ' + info.title : ''),
+      'Замечание: ' + item.message,
+      'Проблемное место: «' + item.found + '»'
+    ].join('\n');
+  }
+
+  return {
+    DEFAULT_ROLEMAP: DEFAULT_ROLEMAP, ROLES: ROLES, parseRoleMap: parseRoleMap, detectRole: detectRole,
+    hash: hash, ignoreKey: ignoreKey, applyIssues: applyIssues, diffRange: diffRange,
+    analyze: analyze, buildGroups: buildGroups, makeRequest: makeRequest
+  };
+});
+</script>
+<script>
+var SPEC={"name":"Редполитика: проверки","version":"0.1.0","note":"Описание автоматических проверок. Коды правил (rule) взяты из redpolitika-rules.json. tier=yes: правило с auto_check=yes; tier=candidate: правило смысловое, регулярное выражение лишь находит кандидатов для человека. safe=true: правку можно применять автоматически. В шаблонах замены {NB}=неразрывный пробел, {NBH}=неразрывный дефис.","checks":[{"id":"A1-dot","rule":"A1","tier":"yes","severity":"warn","scope":"ru","message":"Точки в коротком тексте","textFn":"a1","safe":false},{"id":"A2-straight","rule":"A2","tier":"yes","severity":"warn","scope":"ru","message":"Прямые кавычки: нужны «ёлочки»","pattern":"\"([^\"\\n]+)\"","flags":"u","replace":"«$1»","safe":true,"skipLine":"[«»]"},{"id":"A2-curly","rule":"A2","tier":"yes","severity":"warn","scope":"ru","message":"Английские кавычки: нужны «ёлочки»","pattern":"[“”]","flags":"u","safe":false,"skipLine":"„"},{"id":"A3-dash","rule":"A3","tier":"yes","severity":"warn","scope":"ru","message":"Перед длинным тире неразрывный пробел","pattern":"(?<=[^\\s ]) —","flags":"u","replace":"{NB}—","safe":true,"invisible":true},{"id":"A3-unit","rule":"A3","tier":"yes","severity":"warn","scope":"ru","message":"Между числом и единицей или валютой неразрывный пробел","pattern":"(\\d) (сум|UZS|ч|мин|сек|кг|см|мм|км|шт|КБ|МБ|ГБ|ТБ|₽)(?![\\p{L}])","flags":"u","replace":"$1{NB}$2","safe":true,"invisible":true},{"id":"A4-hyphen","rule":"A4","tier":"yes","severity":"warn","scope":"ru","message":"Между словами длинное тире, не дефис","pattern":"(?<=[А-Яа-яЁё]) - (?=[А-Яа-яЁё])","flags":"u","replace":"{NB}— ","safe":true,"skipCtx":"(?:пн|вт|ср|чт|пт|сб|вс) - (?:пн|вт|ср|чт|пт|сб|вс)"},{"id":"A5-excl","rule":"A5","tier":"yes","severity":"review","scope":"ru","message":"Восклицательный знак: только при особенно радостной новости и в Справке для предупреждения","pattern":"!","flags":"u","safe":false},{"id":"A6-quest","rule":"A6","tier":"yes","severity":"info","scope":"ru","message":"Вопросительный знак: только в заголовке квиза и при подтверждении критичного действия","pattern":"\\?","flags":"u","safe":false},{"id":"A7-parens","rule":"A7","tier":"yes","severity":"warn","scope":"ru","message":"Скобки: от них уходим, допустимы для аббревиатуры при первом упоминании","pattern":"\\([^)\\n]*\\)","flags":"u","safe":false,"skip":"^\\((?:[A-ZА-ЯЁ]{2,8}|далее(?![\\p{L}])[^)]*)\\)$","skipBefore":"[A-ZА-ЯЁ]{2,8}\\s$"},{"id":"A8-nbhyphen","rule":"A8","tier":"yes","severity":"warn","scope":"ru","message":"Дефис в составном слове до 10 символов неразрывный","pattern":"(?<![\\p{L}\\d‑-])([\\p{L}]{1,9})-([\\p{L}]{1,9})(?![\\p{L}\\d‑-])","flags":"u","replace":"$1{NBH}$2","safe":true,"maxLen":10,"skip":"^(?:пн|вт|ср|чт|пт|сб|вс)-","invisible":true},{"id":"A10-upper","rule":"A10","tier":"yes","severity":"warn","scope":"ru","message":"Формат файла пишем строчными","pattern":"(?<![\\p{L}\\d.\\/_-])(PDF|XLSX?|DOCX?|JPE?G|PNG|CSV|ZIP|TXT|PPTX?)(?![\\p{L}\\d])","flags":"u","replaceFn":"lower","safe":false},{"id":"A10-dot","rule":"A10","tier":"yes","severity":"warn","scope":"ru","message":"Формат файла без точки","pattern":"(?<=^|\\s)\\.(pdf|xlsx?|docx?|jpe?g|png|csv|zip|txt)(?![\\p{L}\\d])","flags":"iu","replace":"$1","safe":false},{"id":"A11-arrow","rule":"A11","tier":"yes","severity":"warn","scope":"ru","message":"Путь по интерфейсу: стрелка →","pattern":"\\s(?:->|=>)\\s","flags":"u","replace":" → ","safe":true},{"id":"A12-ellipsis","rule":"A12","tier":"yes","severity":"error","scope":"ru","message":"Многоточие не используем: пишем, что происходит","pattern":"…|\\.{3}","flags":"u","safe":false,"skipCtx":"\\s(?:…|\\.\\.\\.)\\s"},{"id":"A13-prep","rule":"A13","tier":"yes","severity":"warn","scope":"ru","message":"После предлога, союза, частицы неразрывный пробел","pattern":"(?<![\\p{L}])(в|во|на|к|ко|с|со|у|о|об|и|а|но|да|за|от|до|по|из|не|ни|для|без|при|под|над|про|или|что|как) (?=\\S)","flags":"iu","replace":"$1{NB}","safe":true,"invisible":true},{"id":"A13-part","rule":"A13","tier":"yes","severity":"warn","scope":"ru","message":"«Бы», «ли», «же» склеиваем с предыдущим словом","pattern":"(?<=[\\p{L}\\d]) (ли|бы|же)(?![\\p{L}])","flags":"iu","replace":"{NB}$1","safe":true,"invisible":true},{"id":"B2-groups","rule":"B2","tier":"yes","severity":"warn","scope":"ru","message":"Разряды числа неразрывными пробелами","pattern":"(?<![\\d.,])\\d{1,3}(?: \\d{3})+(?!\\d)","flags":"u","replaceFn":"spacesToNb","safe":true,"invisible":true},{"id":"B2-ungrouped","rule":"B2","tier":"yes","severity":"warn","scope":"ru","message":"Число от 4 знаков разбиваем на разряды","pattern":"(?<![\\d.,:+№#\\-\\/])\\d{4,}(?![\\d.,:\\/])(?=[\\s ]*(?:сум|UZS|тыс|млн|млрд|₽|\\$|%))","flags":"u","replaceFn":"groupDigits","safe":true},{"id":"B3-decimal","rule":"B3","tier":"yes","severity":"warn","scope":"ru","message":"Десятичная часть через запятую","pattern":"(?<![\\p{L}\\d.,:\\/-])\\d{1,3}\\.\\d{1,2}(?![\\p{L}\\d.:\\/-])","flags":"u","replaceFn":"dotToComma","safe":false,"skip":"^\\d{2}\\.\\d{2}$","skipCtx":"[Вв]ерси\\p{L}*\\s*\\d"},{"id":"B5-case","rule":"B5","tier":"yes","severity":"warn","scope":"ru","message":"КБ, МБ, ГБ, ТБ: две заглавные","pattern":"(?<=\\d[\\s ]?)(кб|мб|гб|тб|Кб|Мб|Гб|Тб)(?![\\p{L}])","flags":"u","replaceFn":"upper","safe":true},{"id":"B5-latin","rule":"B5","tier":"yes","severity":"warn","scope":"ru","message":"Единицы по-русски: КБ, МБ, ГБ, ТБ","pattern":"(?<=\\d[\\s ]?)(?:KB|MB|GB|TB|Kb|Mb|Gb|Tb|kb|mb|gb|tb)(?![\\p{L}])","flags":"u","replaceFn":"latinUnit","safe":false},{"id":"B6-percent","rule":"B6","tier":"yes","severity":"warn","scope":"ru","message":"Процент от числа не отделяем","pattern":"(\\d)[\\s ]%","flags":"u","replace":"$1%","safe":true},{"id":"B7-hyphen","rule":"B7","tier":"yes","severity":"warn","scope":"ru","message":"Диапазон через среднее тире с неразрывными пробелами","pattern":"(?<![\\p{L}\\d.,:\\/+№#-])(\\d+(?:[\\s ]\\d{3})*)[\\s ]?[-‐‑‒][\\s ]?(\\d+(?:[\\s ]\\d{3})*)(?![\\p{L}\\d.,:\\/-])","flags":"u","replace":"$1{NB}–{NB}$2","safe":false,"invisible":true},{"id":"B7-endash","rule":"B7","tier":"yes","severity":"warn","scope":"ru","message":"Вокруг среднего тире в диапазоне неразрывные пробелы","pattern":"(?<![\\p{L}\\d.,:\\/+№#-])(\\d+(?:[\\s ]\\d{3})*)([\\s ]?)–([\\s ]?)(\\d+(?:[\\s ]\\d{3})*)(?![\\p{L}\\d.,:\\/-])","flags":"u","replaceFn":"rangeNb","safe":true,"invisible":true},{"id":"B8-sign","rule":"B8","tier":"yes","severity":"warn","scope":"ru","message":"«+» и «~» пишем без пробела от числа","pattern":"(?<=^|[\\s(])([+~])[\\s ]+(?=\\d)","flags":"u","replaceFn":"signNoSpace","safe":true},{"id":"B8-slash","rule":"B8","tier":"yes","severity":"review","scope":"ru","message":"Слеш не используем, кроме «км/ч» и «Мбит/с»","pattern":"(?<=[\\p{L}])\\/(?=[\\p{L}])","flags":"u","safe":false,"skipCtx":"км\\/ч|[КкМмГг]бит\\/с|и\\/или|б\\/у"},{"id":"B9-sum","rule":"B9","tier":"yes","severity":"warn","scope":"ru","message":"«сум» пишем строчными","pattern":"(?<=\\d[\\s ])Сум(?![\\p{L}])","flags":"u","replace":"сум","safe":true},{"id":"B9-thous","rule":"B9","tier":"yes","severity":"warn","scope":"ru","message":"«тыс.» с точкой","pattern":"(?<![\\p{L}])тыс(?![\\p{L}.])","flags":"u","replace":"тыс.","safe":true},{"id":"B10-tz","rule":"B10","tier":"yes","severity":"review","scope":"ru","message":"Часовой пояс: «по местному времени», без GMT, UTC и МСК","pattern":"GMT[+-]?\\d*|UTC[+-]?\\d*|МСК","flags":"u","safe":false},{"id":"B10-lead0","rule":"B10","tier":"yes","severity":"warn","scope":"ru","message":"Время в формате 09:00 с нулём","pattern":"(?<![\\d:.])([1-9]):([0-5]\\d)(?![\\d:])","flags":"u","replace":"0$1:$2","safe":true},{"id":"B10-dot","rule":"B10","tier":"yes","severity":"warn","scope":"ru","message":"«ч» и «мин» без точки","pattern":"(?<=\\d[\\s ])(?:ч|мин)\\.(?=\\s|$)","flags":"u","replaceFn":"dropLastChar","safe":false},{"id":"B11-wd-cap","rule":"B11","tier":"yes","severity":"review","scope":"ru","message":"Дни недели строчными: пн, вт, ср","pattern":"(?<![\\p{L}])(Пн|Вт|Ср|Чт|Пт|Сб|Вс)(?![\\p{L}])","flags":"u","replaceFn":"lower","safe":false},{"id":"B11-wd-dot","rule":"B11","tier":"yes","severity":"warn","scope":"ru","message":"Дни недели без точки","pattern":"(?<![\\p{L}])(пн|вт|ср|чт|пт|сб|вс)\\.","flags":"u","replace":"$1","safe":false},{"id":"B11-month","rule":"B11","tier":"yes","severity":"warn","scope":"ru","message":"Месяц в тексте словом","pattern":"(?<![\\p{L}])(янв|февр?|мар|апр|июн|июл|авг|сент?|окт|нояб?|дек)\\.","flags":"iu","replaceFn":"monthFull","safe":false},{"id":"B12-year","rule":"B12","tier":"yes","severity":"warn","scope":"ru","message":"Год в цифровой дате четырьмя цифрами","pattern":"(?<![\\d.])(\\d{2})\\.(\\d{2})\\.(\\d{2})(?![\\d.])","flags":"u","replace":"$1.$2.20$3","safe":false},{"id":"B14-phone","rule":"B14","tier":"yes","severity":"warn","scope":"ru","message":"Телефон: +998 90 123 45 67 с неразрывными пробелами","pattern":"(?<![\\d])\\+?998[\\s \\d()\\-‑]{9,20}","flags":"u","replaceFn":"phone","safe":true,"invisible":true},{"id":"B15-card","rule":"B15","tier":"yes","severity":"warn","scope":"ru","message":"Номер карты группами по 4 цифры","pattern":"(?<![\\d])(?:\\d{4}[\\s \\-]?){3}\\d{4}(?![\\d])","flags":"u","replaceFn":"card","safe":false,"invisible":true},{"id":"C1-yo","rule":"C1","tier":"yes","severity":"warn","scope":"ru","message":"Буква «ё» ставится всегда","pattern":"[\\p{L}]+","flags":"u","replaceFn":"yo","safe":true},{"id":"D3-long","rule":"D3","tier":"yes","severity":"info","scope":"ru","message":"Предложение длиннее 15 слов","lineFn":"d3","safe":false},{"id":"E4-dalee","rule":"E4","tier":"yes","severity":"warn","scope":"ru","message":"Кнопка «Дальше», не «Далее»","pattern":"^\\s*Далее\\s*$","flags":"u","replace":"Дальше","safe":false},{"id":"E4-exit","rule":"E4","tier":"yes","severity":"review","scope":"ru","message":"Выход: «Отменить» или «Не сейчас», не «Позже» и не «Назад»","pattern":"^\\s*(?:Позже|Назад)\\s*$","flags":"u","safe":false},{"id":"A2-single","rule":"A2","tier":"yes","severity":"warn","scope":"ru","message":"Одинарные кавычки: нужны «ёлочки»","pattern":"(?<![\\p{L}\\d])'([^'\\n]+)'(?![\\p{L}\\d])","flags":"u","replace":"«$1»","safe":true},{"id":"A4-nospace","rule":"A4","tier":"yes","severity":"warn","scope":"ru","message":"Тире ставим с пробелами с двух сторон","pattern":"(?<=[А-Яа-яЁё])[—–](?=[А-Яа-яЁё])","flags":"u","replace":"{NB}— ","safe":false},{"id":"A10-ext","rule":"A10","tier":"yes","severity":"warn","scope":"ru","message":"Формат файла строчными после точки","pattern":"(?<=\\.)(?:PDF|XLSX?|DOCX?|JPE?G|PNG|CSV|ZIP|TXT|PPTX?)(?![\\p{L}\\d])","flags":"u","replaceFn":"lower","safe":true},{"id":"A11-gt","rule":"A11","tier":"yes","severity":"warn","scope":"ru","message":"Путь по интерфейсу: стрелка →, не «>»","pattern":"(?<=\\p{L}) > (?=\\p{L})","flags":"u","replace":" → ","safe":true},{"id":"B5-bit","rule":"B5","tier":"yes","severity":"warn","scope":"ru","message":"Скорость: Кбит, Мбит, Гбит","pattern":"(?<![\\p{L}])(K|M|G)bit(?:/s)?(?![\\p{L}])","flags":"u","replaceFn":"latinBit","safe":false},{"id":"B7-time","rule":"B7","tier":"yes","severity":"warn","scope":"ru","message":"Интервал времени: среднее тире с неразрывными пробелами","pattern":"(\\d{1,2}:\\d{2})[\\s ]?[-‐‑‒][\\s ]?(\\d{1,2}:\\d{2})","flags":"u","replace":"$1{NB}–{NB}$2","safe":true},{"id":"B7-date","rule":"B7","tier":"yes","severity":"warn","scope":"ru","message":"Интервал дат: среднее тире с неразрывными пробелами","pattern":"(\\d{1,2}[\\s ][а-яё]+)[\\s ]?[-‐‑‒][\\s ]?(\\d{1,2}[\\s ][а-яё]+)","flags":"u","replace":"$1{NB}–{NB}$2","safe":false},{"id":"B9-glued","rule":"B9","tier":"yes","severity":"warn","scope":"ru","message":"Между числом и «сум» неразрывный пробел","pattern":"(\\d)(сум)(?![\\p{L}])","flags":"u","replace":"$1{NB}$2","safe":true},{"id":"B9-declension","rule":"B9","tier":"yes","severity":"warn","scope":"ru","message":"Слово «сум» после числа не склоняем","pattern":"(?<=\\d[\\s ])(?:сума|сумов|сумам|сумах|сумы)(?![\\p{L}])","flags":"u","replace":"сум","safe":true},{"id":"B9-tiyin","rule":"B9","tier":"yes","severity":"warn","scope":"ru","message":"Тийины не показываем: «1 000 сум», не «1 000,00 сум»","pattern":",00(?=[\\s ]*сум)","flags":"u","replace":"","safe":true},{"id":"B9-mln","rule":"B9","tier":"yes","severity":"warn","scope":"ru","message":"«млн», «млрд», «тыс.»: без точки у «млн»","pattern":"(?<![\\p{L}])(млн|млрд)\\.(?=[\\s ])","flags":"u","replace":"$1","safe":true},{"id":"B10-words","rule":"B10","tier":"yes","severity":"warn","scope":"ru","message":"Время цифрами через двоеточие: «в 09:00», не «в 9 часов»","pattern":"(?<![\\p{L}\\d])(?:в|с|до)[\\s ](\\d{1,2})[\\s ](?:часов|часа|час|ч)(?![\\p{L}])","flags":"u","safe":false},{"id":"B10-dot","rule":"B10","tier":"yes","severity":"warn","scope":"ru","message":"Время через двоеточие","pattern":"(?<=(?:[\\s ]|^)(?:в|с|до|к)[\\s ])([01]?\\d|2[0-3])\\.([0-5]\\d)(?![\\d.])","flags":"u","replace":"$1:$2","safe":true},{"id":"B11-lowerwd","rule":"B11","tier":"yes","severity":"warn","scope":"ru","message":"Дни недели в тексте строчными","pattern":"(?<=[а-яё,][\\s ])(?:Понедельник|Вторник|Среда|Среду|Четверг|Пятница|Пятницу|Суббота|Субботу|Воскресенье)(?![\\p{L}])","flags":"u","replaceFn":"lower","safe":true},{"id":"B12-slash","rule":"B12","tier":"yes","severity":"warn","scope":"ru","message":"Дата цифрами: 05.03.2027","pattern":"(?<![\\d])(\\d{2})/(\\d{2})/(\\d{4})(?![\\d])","flags":"u","replace":"$1.$2.$3","safe":true},{"id":"B12-iso","rule":"B12","tier":"yes","severity":"warn","scope":"ru","message":"Дата цифрами: 05.03.2027","pattern":"(?<![\\d])(\\d{4})-(\\d{2})-(\\d{2})(?![\\d])","flags":"u","replace":"$3.$2.$1","safe":true},{"id":"B12-g","rule":"B12","tier":"yes","severity":"warn","scope":"ru","message":"«2026 года», не «2026 г.» в тексте","pattern":"(\\d{4})[\\s ]г\\.(?![\\p{L}])","flags":"u","replace":"$1 года","safe":false},{"id":"E4-ok","rule":"E4","tier":"yes","severity":"review","scope":"ru","message":"Согласие: «Понятно»","pattern":"^\\s*(?:Ок|ОК|OK|Ok|Хорошо)\\s*$","flags":"u","safe":false},{"id":"E4-more","rule":"E4","tier":"yes","severity":"review","scope":"ru","message":"«Показать все», не «Показать больше»; «Смотреть все» не используем","pattern":"^\\s*(?:Показать больше|Смотреть все[^\\n]*)\\s*$","flags":"u","safe":false},{"id":"A3-break","rule":"A3","tier":"yes","severity":"warn","scope":"ru","message":"Знак № и число, число и единица не разделяем переносом строки","pattern":"(?:№|\\d)[ \\u00a0]?\\n(?=\\d|сум(?![\\p{L}])|мин(?![\\p{L}])|кг(?![\\p{L}])|ч(?![\\p{L}]))","flags":"u","safe":false,"whole":true,"invisible":true},{"id":"A13-eol","rule":"A13","tier":"yes","severity":"warn","scope":"ru","message":"Предлог, союз или частица в конце строки","pattern":"(?<![\\p{L}])(?:в|во|на|с|со|к|ко|по|за|из|от|до|и|а|но|не|ни|о|об|у|для|при|без|над|под)[ \\u00a0]?\\n","flags":"iu","safe":false,"whole":true,"invisible":true},{"id":"E4-no","rule":"E4","tier":"yes","severity":"review","scope":"ru","message":"Отказ: «Не сейчас» или «Отменить», не «Нет» и не «Потом»","pattern":"^\\s*(?:Нет|Потом)\\s*$","flags":"u","safe":false},{"id":"G2-mixed","rule":"G2","tier":"yes","severity":"error","scope":"ru","message":"Латинские буквы внутри русского слова","pattern":"[\\p{L}]+","flags":"u","replaceFn":"mixedScript","safe":true},{"id":"D6-start","rule":"D6","tier":"candidate","severity":"review","scope":"ru","message":"Лейбл и подсказка не начинаются с «Введите», «Укажите», «Выберите» (в ошибке и инструкции можно)","pattern":"^\\s*(Введите|Укажите|Выберите)(?![\\p{L}])","flags":"u","safe":false},{"id":"C5-modal","rule":"C5","tier":"candidate","severity":"review","scope":"ru","message":"Модальные глаголы: избегаем «можно», «нужно», «необходимо», «должен»","pattern":"(?<![\\p{L}])(?:можно|нужно|необходимо|должен|должна|должны|следует)(?![\\p{L}])","flags":"iu","safe":false},{"id":"C11-terms","rule":"C11","tier":"candidate","severity":"review","scope":"ru","message":"Не «авторизация», а «войдите»; «служба поддержки», не «техподдержка»","pattern":"(?<![\\p{L}])(?:авторизац\\p{L}*|авторизу\\p{L}*|техподдержк\\p{L}*)","flags":"iu","safe":false},{"id":"F2-title","rule":"F2","tier":"candidate","severity":"review","scope":"ru","message":"Заголовок не называет ошибку словом «Ошибка»: говорим, что случилось","pattern":"^\\s*Ошибка\\s*$","flags":"u","safe":false},{"id":"F3-format","rule":"F3","tier":"candidate","severity":"review","scope":"ru","message":"Вместо «Неверный формат» совет, что сделать; «не меньше», не «не менее»","pattern":"Неверный формат|(?<![\\p{L}])не менее(?![\\p{L}])","flags":"iu","safe":false},{"id":"E3-button","rule":"E3","tier":"candidate","severity":"review","scope":"ru","message":"Кнопка: инфинитив («Отменить»), согласие «Понятно»","pattern":"^\\s*(?:Отмена|ОК|Ок|OK)\\s*$","flags":"u","safe":false},{"id":"TEX-spaces","rule":"ТЕХ","tier":"yes","severity":"warn","scope":"ru","message":"Двойной пробел","pattern":"(?<=\\S) {2,}(?=\\S)","flags":"u","replace":" ","safe":true}],"dict":{"yo":{"еще":"ещё","ее":"её","нее":"неё","счет":"счёт","счете":"счёте","счету":"счёту","счетом":"счётом","отчет":"отчёт","отчета":"отчёта","отчету":"отчёту","отчетом":"отчётом","отчете":"отчёте","отчеты":"отчёты","отчетов":"отчётов","отчетах":"отчётах","объем":"объём","объема":"объёма","объему":"объёму","объемом":"объёмом","объеме":"объёме","объемы":"объёмы","учет":"учёт","учета":"учёта","учету":"учёту","учетом":"учётом","учете":"учёте","расчет":"расчёт","расчета":"расчёта","расчету":"расчёту","расчетом":"расчётом","расчете":"расчёте","расчеты":"расчёты","расчетов":"расчётов","расчетах":"расчётах","зачет":"зачёт","зачета":"зачёта","платеж":"платёж","прием":"приём","приема":"приёма","приему":"приёму","приемом":"приёмом","приеме":"приёме","приемы":"приёмы","пришел":"пришёл","нашел":"нашёл","ушел":"ушёл","пошел":"пошёл","прошел":"прошёл","дошел":"дошёл","зашел":"зашёл","вошел":"вошёл","идет":"идёт","ждет":"ждёт","ведет":"ведёт","живет":"живёт","несет":"несёт","берет":"берёт","зовет":"зовёт","ребенок":"ребёнок","ребенка":"ребёнка","ребенку":"ребёнку","ребенком":"ребёнком","ребенке":"ребёнке","прикрепленные":"прикреплённые","прикрепленный":"прикреплённый","прикрепленных":"прикреплённых","прикрепленное":"прикреплённое","прикрепленная":"прикреплённая","теплый":"тёплый","темный":"тёмный","подъем":"подъём"},"months":{"янв":"января","фев":"февраля","февр":"февраля","мар":"марта","апр":"апреля","июн":"июня","июл":"июля","авг":"августа","сен":"сентября","сент":"сентября","окт":"октября","ноя":"ноября","нояб":"ноября","дек":"декабря"},"extraTitles":{"ТЕХ":"Технические огрехи (вне 78 правил)"}}}, TITLES={"A1":"Точка в конце короткого текста","A2":"Кавычки","A3":"Неразрывные пробелы","A4":"Тире и дефис","A5":"Восклицательный знак","A6":"Вопросительный знак","A7":"Скобки","A8":"Неразрывный дефис","A9":"Заглавная буква","A10":"Форматы файлов","A11":"Путь по интерфейсу","A12":"Многоточие","A13":"Висячие предлоги","A14":"Сиротки","B1":"Числительные","B2":"Разряды в числах","B3":"Десятичная часть","B4":"Римские цифры и порядковые","B5":"Единицы измерения","B6":"Процент","B7":"Диапазоны","B8":"Знаки «+», «~», «%», «/»","B9":"Деньги","B10":"Время","B11":"Дни недели и месяцы","B12":"Формат даты","B13":"Рабочие и календарные дни","B14":"Телефон","B15":"Номер карты","B16":"Адрес","C1":"Буква «ё»","C2":"Предлоги","C3":"Меньше «не»","C4":"Безосновательное «всё»","C5":"Модальные глаголы","C6":"Технические подробности","C7":"Названия приложений и разделов не склоняем","C8":"Ясность: без метафор и штампов","C9":"Понятные слова вместо нормативных","C10":"Гендерно-нейтральные формулировки","C11":"Названия и термины","C12":"Термины аудитории и аббревиатуры","C13":"Цифры и факты проверяем сами","D1":"Одна мысль — одно предложение","D2":"Страдательный залог","D3":"Длина предложения","D4":"Абзац","D5":"Действующие лица названы","D6":"Не объясняем интерфейс","D7":"Лаконичность","D8":"Два императива рядом","E1":"Заголовок и кнопка читаются вместе","E2":"Кнопка называет действие","E3":"Кнопка: инфинитив","E4":"Кнопки: стандартные слова","E5":"Названия разделов и кнопок в тексте","E6":"Ссылки","E7":"Списки","E8":"Лейблы и плейсхолдеры","E9":"Табы","E10":"Тултипы","E11":"Меню: навигационное и контекстное","E12":"Пункты меню","E13":"Тоггл","E14":"Радиокнопки и группы чекбоксов","E15":"Поле поиска","E16":"Подсказка в большом поле","F1":"Ошибка без последствий","F2":"Ошибка: что случилось и что делать","F3":"Ошибки валидации","F4":"Сбой на стороне другой системы","F5":"Ожидание","F6":"Экран успеха","F7":"Тупик","F8":"Пустое состояние","G1":"Альтернативный текст","G2":"Раскладка букв","G3":"Язык, ориентированный на человека"}, RULE_NODES={"A1":"A1","A2":"A2","A3":"A3","A4":"A4","A5":"A5","A6":"A6","A7":"A7","A8":"A8","A9":"A9","A10":"A10","A11":"A11","A12":"A12","A13":"A13","A14":"A14","B1":"B1","B2":"B2","B3":"B3","B4":"B4","B5":"B5","B6":"B6","B7":"B7","B8":"B8","B9":"B9","B10":"B10","B11":"B11","B12":"B12","B13":"B13","B14":"B14","B15":"B15","B16":"B16","C1":"C1","C2":"C2","C3":"C3","C4":"C4","C5":"C5","C6":"C6","C7":"C7","C8":"C8","C9":"C9","C10":"C10","C11":"C11","C12":"C12","C13":"C13","D1":"D1","D2":"D2","D3":"D3","D4":"D4","D5":"D5","D6":"D6","D7":"D7","D8":"D8","E1":"E1","E2":"E2","E3":"E3","E4":"E4","E5":"E5","E6":"E6","E7":"E7","E8":"E8","E9":"E9","E10":"E10","E11":"E11","E12":"E12","E13":"E13","E14":"E14","E15":"E15","E16":"E16","F1":"F1","F2":"F2","F3":"F3","F4":"F4","F5":"F5","F6":"F6","F7":"F7","F8":"F8","G1":"G1","G2":"G2","G3":"G3"}, RULES_FILE='demo';
+var PLUGIN_VERSION='демо';
+RP.init(SPEC);
+var U=RPUI;
+var EXTRA=(SPEC.dict&&SPEC.dict.extraTitles)||{};
+function ruleTitle(r){return TITLES[r]||EXTRA[r]||'';}
+function ruleUrl(r){var id=RULE_NODES[r];return id?'https://www.figma.com/design/'+RULES_FILE+'/?node-id='+id.replace(':','-'):null;}
+
+var S={nodes:{},ignore:new Map(),ignoreFrames:[],roleText:'',roleMap:[],
+  settings:{scope:'page',hidden:false,locked:true,instances:true,masters:true,candidates:false,writeLog:true},
+  sel:{count:0,names:[]},scanning:false,progress:null,scanInfo:null,groups:[],open:{},openLocs:{},openVar:{},checked:new Set(),
+  focus:null,focusGo:false,listY:0,drafts:{},log:[],skipped:[],lf:{status:'all',rule:'',q:''},tab:'check',pending:{},batchN:0,emptySel:false,scanErr:null,fileName:''};
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function vis(s){return esc(s).replace(/\u00a0/g,'<span class="nb" title="неразрывный пробел">·</span>').replace(/\u2011/g,'<span class="nb" title="неразрывный дефис">‑</span>');}
+function send(m){parent.postMessage({pluginMessage:m},'*');}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none';},4200);}
+function setBusy(t){
+  S.busy=t||null;var o=$('ov');o.style.display=t?'flex':'none';$('ovt').textContent=t||'';
+  clearTimeout(setBusy.w);if(t)setBusy.w=setTimeout(function(){setBusy(null);toast('Операция идёт слишком долго. Проверьте результат в файле.');},180000);
+}
+function pad(n){return ('0'+n).slice(-2);}
+function stamp(){var d=new Date();return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
+
+function persist(){
+  var ign=[];S.ignore.forEach(function(v,k){ign.push([k,v.rule,v.snip]);});
+  send({type:'save-state',ignore:ign,ignoreFrames:S.ignoreFrames,roleText:S.roleText,settings:S.settings});
+}
+function loadRoleMap(){S.roleMap=U.parseRoleMap(S.roleText||U.DEFAULT_ROLEMAP);}
+
+function recheck(rec){
+  rec.role=U.detectRole(rec.chain,S.roleMap);
+  rec.issues=U.analyze(rec,RP,{candidates:S.settings.candidates,ignore:S.ignore});
+}
+function recheckAll(){
+  S.checked.clear();
+  Object.keys(S.nodes).forEach(function(id){recheck(S.nodes[id]);});
+  regroup();
+}
+function regroup(){
+  var withIssues=Object.keys(S.nodes).map(function(k){return S.nodes[k];}).filter(function(n){return n.issues.length;});
+  S.groups=U.buildGroups(withIssues);
+}
+
+/* ---------- сообщения из песочницы ---------- */
+window.onmessage=function(ev){
+  var m=ev.data&&ev.data.pluginMessage;if(!m)return;
+  if(m.type==='state'){
+    S.roleText=m.roleText||'';S.ignoreFrames=m.ignoreFrames||[];S.fileName=m.fileName;
+    Object.keys(m.settings||{}).forEach(function(k){S.settings[k]=m.settings[k];});
+    (m.ignore||[]).forEach(function(a){S.ignore.set(a[0],{rule:a[1],snip:a[2]});});
+    S.sel=m.sel;loadRoleMap();setBusy(null);renderAll();
+  }else if(m.type==='selection'){S.sel=m.sel;var se=$('selN');if(se)se.textContent=m.sel&&m.sel.count?' · '+m.sel.count:'';}
+  else if(m.type==='scan-start'){setBusy(null);S.scanning=true;S.nodes={};S.groups=[];S.checked.clear();S.emptySel=false;S.scanErr=null;S.progress={n:0,pages:m.pages,pageIndex:0,page:''};S.scanInfo=null;renderCheck();}
+  else if(m.type==='scan-chunk'){
+    m.nodes.forEach(function(r){recheck(Object.assign(S.nodes[r.id]=r,{}));});
+    S.progress.n+=m.nodes.length;S.progress.pageIndex=m.pageIndex;S.progress.page=m.page;S.progress.pages=m.pages;
+    updProgress();
+  }else if(m.type==='scan-done'){S.scanning=false;S.scanInfo=m;regroup();renderAll();}
+  else if(m.type==='scan-error'){setBusy(null);S.scanning=false;if(m.code==='empty-selection')S.emptySel=true;else S.scanErr=m.message||'Ошибка проверки';renderAll();}
+  else if(m.type==='apply-result')onApplied(m);
+  else if(m.type==='apply-progress'){setBusy('Применяю: '+m.done+' из '+m.total);}
+  else if(m.type==='log-written'){setBusy(null);toast('Лог записан на страницу «'+m.page+'»');}
+  else if(m.type==='ignore-frames-add'){
+    m.items.forEach(function(it){if(!S.ignoreFrames.some(function(x){return x.id===it.id;}))S.ignoreFrames.push(it);});
+    persist();renderSet();toast('Добавлено в игнор: '+m.items.length+'. Запустите проверку заново.');
+  }
+  else if(m.type==='toast'){setBusy(null);toast(m.text);}
+};
+
+function updProgress(){
+  var p=S.progress,el=$('prog');if(!el||!p)return;
+  el.textContent='Страница '+p.pageIndex+' из '+p.pages+(p.page?' · '+p.page:'')+' · текстов: '+p.n;
+  var b=$('progbar');if(b)b.style.width=Math.round(100*p.pageIndex/Math.max(1,p.pages))+'%';
+}
+
+/* ---------- применение ---------- */
+function selectedByNode(){
+  var by={};
+  S.checked.forEach(function(k){var i=k.lastIndexOf('#');var id=k.slice(0,i),ix=+k.slice(i+1);var n=S.nodes[id];if(!n||!n.issues[ix])return;(by[id]=by[id]||[]).push(n.issues[ix]);});
+  return by;
+}
+function startApply(changes,meta){
+  var b='b'+(++S.batchN);S.pending[b]={meta:meta,time:stamp(),bn:S.batchN};
+  setBusy('Применяю правки…');send({type:'apply',batch:b,changes:changes});return b;
+}
+function applySelected(){
+  var by=selectedByNode(),changes=[],meta={},overlaps=[];
+  Object.keys(by).forEach(function(id){
+    var n=S.nodes[id],r=U.applyIssues(n.text,by[id]);
+    if(!r.applied.length||r.text===n.text)return;
+    var dropped=by[id].filter(function(i){return i.replacement!==null&&i.replacement!==undefined&&r.applied.indexOf(i)<0;});
+    if(dropped.length)overlaps.push({id:id,name:n.name,page:n.page,before:n.text,issues:dropped});
+    changes.push({id:id,expected:n.text,text:r.text});
+    meta[id]={before:n.text,after:r.text,applied:r.applied.map(function(i){return{rule:i.rule,message:i.message,from:i.found,to:i.replacement};})};
+  });
+  if(!changes.length){toast('Ничего не отмечено');return;}
+  var bb=startApply(changes,meta);S.pending[bb].overlaps=overlaps;
+}
+function applyText(it,nt,onlyId){
+  if(nt===it.text){toast('Текст не изменился');return;}
+  var changes=[],meta={};
+  it.locs.forEach(function(l){var n=S.nodes[l.nodeId];if(!n||n.text!==it.text)return;if(onlyId&&n.id!==onlyId)return;
+    changes.push({id:n.id,expected:n.text,text:nt});
+    meta[n.id]={before:n.text,after:nt,applied:[{rule:it.rule,message:it.message,from:it.text,to:nt}]};});
+  if(!changes.length){toast('Слои уже изменились: запустите проверку заново');return;}
+  S.focusGo=!!S.focus;
+  startApply(changes,meta);
+}
+function applyVariant(kid){
+  var it=findItem(kid);if(!it)return;
+  var ta=$('var-'+kid);var nt=ta?ta.value:'';delete S.drafts['var-'+kid];
+  applyText(it,nt,null);
+}
+var REASON={
+  missing:['Слой не найден','Слой удалён или перенесён. Запустите проверку заново.'],
+  locked:['Слой заблокирован','Сам слой или его родитель заблокирован. Разблокируйте его и примените ещё раз.'],
+  changed:['Текст изменили после проверки','Правка не применена, чтобы не затереть новый текст. Запустите проверку заново.'],
+  font:['Нет шрифта','В файле нет шрифта, которым набран текст, и Figma не может его загрузить. Замените шрифт или установите его.'],
+  error:['Figma отклонила изменение','Текст не изменён.'],
+  overlap:['Правки пересеклись','Две замены затрагивали один и тот же фрагмент. Применилась одна, вторая снова появится в списке: нажмите «Применить» ещё раз.']
+};
+var STATUS={missing:'слой удалён',locked:'слой заблокирован',changed:'текст изменили после проверки',font:'шрифт недоступен',error:'ошибка записи'};
+function onApplied(m){
+  setBusy(null);
+  var p=S.pending[m.batch];delete S.pending[m.batch];if(!p)return;
+  var ok=0,fail=0,newEntries=[];
+  m.results.forEach(function(r){
+    var mt=p.meta[r.id];if(!mt)return;
+    if(r.status==='ok'){
+      ok++;var n=S.nodes[r.id];if(n){n.text=mt.after;recheck(n);}
+      mt.applied.forEach(function(a){newEntries.push({batch:m.batch,bn:p.bn,time:p.time,rule:a.rule,message:a.message,from:a.from,to:a.to,before:mt.before,after:mt.after,nodeId:r.id,name:r.name,page:r.page,reverted:false});});
+    }else{fail++;S.skipped.push({bn:p.bn,time:p.time,name:r.name||r.id,page:r.page||'',code:r.status,detail:r.message||'',nodeId:r.id,changes:mt.applied,before:mt.before,after:mt.after});}
+  });
+  (p.overlaps||[]).forEach(function(o){fail++;S.skipped.push({bn:p.bn,time:p.time,name:o.name,page:o.page,code:'overlap',detail:'',nodeId:o.id,changes:o.issues.map(function(i){return{rule:i.rule,message:i.message,from:i.found,to:i.replacement};}),before:o.before,after:''});});
+  S.log=S.log.concat(newEntries);
+  S.checked.clear();regroup();renderAll();
+  toast('Исправлено слоёв: '+ok+(fail?'. Не применено: '+fail+', причины во вкладке «Лог»':''));
+  if(newEntries.length&&S.settings.writeLog)setBusy('Записываю лог в файл…'),send({type:'write-log',label:'Запуск '+p.time,entries:newEntries.map(function(e){return{rule:e.rule,name:e.name,nodeId:e.nodeId,before:e.before,after:e.after};})});
+}
+function undoEntry(i){
+  var e=S.log[i];if(!e||e.reverted)return;
+  var b='b'+(++S.batchN);
+  S.pending[b]={time:stamp(),meta:{},undo:{batch:e.batch,nodeId:e.nodeId}};
+  var meta={};meta[e.nodeId]={before:e.after,after:e.before,applied:[{rule:e.rule,message:'Откат',from:e.after,to:e.before}]};
+  S.pending[b].meta=meta;
+  setBusy('Откатываю…');send({type:'apply',batch:b,changes:[{id:e.nodeId,expected:e.after,text:e.before}]});
+}
+var origOnApplied=onApplied;
+onApplied=function(m){
+  setBusy(null);
+  var p=S.pending[m.batch];
+  if(p&&p.undo){
+    var r=m.results[0];delete S.pending[m.batch];
+    if(r&&r.status==='ok'){
+      S.log.forEach(function(x){if(x.batch===p.undo.batch&&x.nodeId===p.undo.nodeId)x.reverted=true;});
+      var n=S.nodes[p.undo.nodeId];if(n){n.text=p.meta[p.undo.nodeId].after;recheck(n);}
+      regroup();toast('Откат выполнен');
+    }else toast('Откат не выполнен: '+(STATUS[r&&r.status]||'слой изменился после правки'));
+    renderAll();return;
+  }
+  origOnApplied(m);
+};
+
+/* ---------- отрисовка ---------- */
+function renderAll(){renderCheck();renderLog();renderSet();$('logN').textContent=S.log.length+S.skipped.length;}
+function findItem(kid){
+  for(var g=0;g<S.groups.length;g++)for(var i=0;i<S.groups[g].list.length;i++){var it=S.groups[g].list[i];if(U.hash(it.key)===kid){it.rule=S.groups[g].rule;return it;}}
+  return null;
+}
+function locKey(l){return l.nodeId+'#'+l.idx;}
+function itemChecked(it){var c=0;it.locs.forEach(function(l){if(S.checked.has(locKey(l)))c++;});return c===0?0:c===it.locs.length?2:1;}
+function canApply(it){return it.replacement!==null&&it.replacement!==undefined;}
+function preview(it){
+  var t=it.text,s=it.start,e=it.end;
+  if(s==null||e==null||t.indexOf('\n')>=0&&t.length>140)return '<div class="pv">'+vis(t.slice(0,140))+'</div>';
+  var a=Math.max(0,s-30),b=Math.min(t.length,e+30);
+  var pre=(a>0?'…':'')+vis(t.slice(a,s)),fnd=t.slice(s,e),post=vis(t.slice(e,b))+(b<t.length?'…':'');
+  var out='<div class="pv">'+pre+'<span class="found">'+(fnd.trim()===''?vis(fnd.replace(/ /g,'␣')):vis(fnd))+'</span>'+post+'</div>';
+  if(canApply(it))out+='<div class="pv to">'+pre+'<span class="fixed">'+(it.replacement===''?'(удалить)':vis(it.replacement))+'</span>'+post+'</div>';
+  return out;
+}
+var NEEDROLE={E3:1,E4:1,F2:1};
+function renderCheck(){
+  var y=window.scrollY||document.documentElement.scrollTop||0;
+  drawCheck();
+  window.scrollTo(0,y);
+}
+function drawCheck(){
+  if(S.focus){drawFocus();return;}
+  var s=S.settings,info=S.scanInfo,tot=0,layers=0;
+  S.groups.forEach(function(g){tot+=g.count;});
+  Object.keys(S.nodes).forEach(function(k){if(S.nodes[k].issues.length)layers++;});
+  var h='<div class="pad"><div class="seg">';
+  [['selection','Выделение<span id="selN">'+(S.sel&&S.sel.count?' · '+S.sel.count:'')+'</span>'],['page','Страница'],['file','Весь файл']].forEach(function(o){
+    h+='<label><input type="radio" name="scope" data-act="scope" value="'+o[0]+'"'+(s.scope===o[0]?' checked':'')+'>'+o[1]+'</label>';});
+  h+='</div><div class="chips">';
+  [['hidden','Скрытые'],['locked','Заблокированные'],['instances','Экземпляры'],['masters','Мастер-компоненты']].forEach(function(o){
+    h+='<label class="chip"><input type="checkbox" data-act="opt" data-k="'+o[0]+'"'+(s[o[0]]?' checked':'')+'>'+o[1]+'</label>';});
+  h+='</div>';
+  h+=S.scanning?'<button data-act="cancel" style="width:100%">Остановить проверку</button>':'<button class="pri" data-act="scan" style="width:100%;padding:9px">Проверить</button>';
+  if(S.scanning)h+='<div class="row" style="margin-top:10px"><i class="spin"></i><span id="prog" class="muted">Читаю слои…</span></div><div class="bar"><i id="progbar"></i></div>';
+  if(S.emptySel)h+='<div class="note warn">Ничего не выделено. <button class="lnk" data-act="scope-go" data-v="page">Проверить страницу</button> · <button class="lnk" data-act="scope-go" data-v="file">весь файл</button></div>';
+  if(S.scanErr)h+='<div class="note warn">'+esc(S.scanErr)+'</div>';
+  if(info&&!S.scanning){
+    h+='<div class="stats"><div class="stat"><b>'+info.total+'</b><span class="muted">текстов</span></div><div class="stat"><b>'+tot+'</b><span class="muted">замечаний</span></div><div class="stat"><b>'+layers+'</b><span class="muted">слоёв</span></div></div>';
+    var sk=info.skipped,parts=[];
+    if(sk.hidden)parts.push('скрытых '+sk.hidden);if(sk.locked)parts.push('заблокированных '+sk.locked);if(sk.instances)parts.push('в экземплярах '+sk.instances);if(sk.masters)parts.push('в мастерах '+sk.masters);if(sk.ignored)parts.push('в игнорируемых '+sk.ignored);
+    if(parts.length)h+='<div class="muted">Пропущено: '+parts.join(', ')+'.'+(info.cancelled?' Проверка остановлена.':'')+'</div>';
+    if(info.total===0)h+='<div class="empty"><b>Текстов не нашлось</b>Проверьте область и переключатели выше.</div>';
+    else if(tot===0)h+='<div class="empty"><b>Замечаний нет</b>Все проверенные тексты соответствуют правилам.</div>';
+  }
+  if(!info&&!S.scanning&&!S.emptySel)h+='<div class="empty"><b>Выберите область и нажмите «Проверить»</b>Плагин найдёт замечания по Редполитике. Тексты не уходят из Figma.</div>';
+  if(S.groups.some(function(g){return NEEDROLE[g.rule]&&g.list.some(function(it){return it.role==null;});}))
+    h+='<div class="note">У части текстов роль не определена. Замечания E3, E4, F2 для них проверьте сами. Роли задаются в «Настройках».</div>';
+  S.groups.forEach(function(g){
+    var open=S.open[g.rule],safeLocs=0,safeOn=0;
+    g.list.forEach(function(it){if(it.safe&&canApply(it))it.locs.forEach(function(l){safeLocs++;if(S.checked.has(locKey(l)))safeOn++;});});
+    var url=ruleUrl(g.rule);
+    h+='<div class="grp"><div class="gh" data-act="grp" data-r="'+esc(g.rule)+'"><span class="muted">'+(open?'▾':'▸')+'</span><span class="code">'+esc(g.rule)+'</span><span class="t">'+esc(ruleTitle(g.rule))+'</span>';
+    if(url)h+='<button class="lnk" data-act="url" data-u="'+esc(url)+'" data-stop="1" title="Открыть правило в Figma">↗</button>';
+    h+='<span class="pill">'+g.count+'</span>';
+    if(safeLocs)h+='<label class="row" data-stop="1" style="gap:5px;cursor:pointer" title="Отметить все безопасные правки этой группы"><span class="muted">безопасные</span><input type="checkbox" data-act="grp-safe" data-r="'+esc(g.rule)+'"'+(safeOn===safeLocs?' checked':'')+'></label>';
+    h+='</div>';
+    if(open){
+      h+='<div class="gbody">';
+      var shown=0;
+      g.list.forEach(function(it){
+        if(shown++>=200)return;
+        var kid=U.hash(it.key),st=itemChecked(it);
+        h+='<div class="card sev-'+it.severity+'"><div class="ctop"><div class="cmsg"><span class="dot"></span>'+esc(it.message)+
+          (canApply(it)&&!it.safe?' <span class="muted">· предложение</span>':'')+(it.tier==='candidate'?' <span class="muted">· проверьте смысл</span>':'')+'</div>';
+        if(it.locs.length>1)h+='<button class="lnk" data-act="locs" data-k="'+kid+'">×'+it.locs.length+(S.openLocs[kid]?' ▾':' ▸')+'</button>';
+        if(!canApply(it))h+='<span class="pill" title="Автоматической правки нет. Исправьте текст сами: кнопка «Свой вариант»">вручную</span>';
+        if(canApply(it))h+='<input type="checkbox" data-act="item-ck" data-k="'+kid+'" data-r="'+esc(g.rule)+'"'+(st===2?' checked':'')+(st===1?' data-ind="1"':'')+'>';
+        h+='</div>'+preview(it);
+        if(it.role)h+='<div class="muted" style="margin-top:4px">роль: '+it.role+'</div>';
+        h+='<div class="cact">'+'<button class="ghost" data-act="focus" data-r="'+esc(g.rule)+'" data-k="'+kid+'" data-id="'+esc(it.locs[0].nodeId)+'">К слою</button>'+
+           '<button class="ghost" data-act="var" data-k="'+kid+'" data-r="'+esc(g.rule)+'">Свой вариант</button><button class="ghost" data-act="ignore" data-k="'+kid+'" data-r="'+esc(g.rule)+'">Игнорировать</button></div>';
+        if(S.openLocs[kid]){h+='<div class="locs">';
+          it.locs.slice(0,300).forEach(function(l){var n=S.nodes[l.nodeId];
+            h+='<div class="loc"><a data-act="focus" data-r="'+esc(g.rule)+'" data-k="'+kid+'" data-id="'+esc(l.nodeId)+'" title="Перейти к слою">'+esc(n?n.page+' › '+(n.top&&n.top!==n.name?n.top+' › ':'')+n.name:l.nodeId)+'</a>'+(canApply(it)?'<input type="checkbox" data-act="loc-ck" data-lk="'+esc(locKey(l))+'"'+(S.checked.has(locKey(l))?' checked':'')+'>':'')+'</div>';});
+          h+='</div>';}
+        if(S.openVar[kid]){
+          var base=canApply(it)?U.applyIssues(it.text,[{start:it.start,end:it.end,replacement:it.replacement}]).text:it.text;
+          h+='<div class="var"><div class="muted" style="margin-bottom:6px">Новый текст слоя'+(it.locs.length>1?' (подставится во все '+it.locs.length+')':'')+'. Перепишите сами или вставьте вариант от одобренного ИИ.</div><textarea id="var-'+kid+'" rows="3">'+esc(S.drafts['var-'+kid]!==undefined?S.drafts['var-'+kid]:base)+'</textarea>'+
+             '<div class="row" style="margin-top:8px"><button class="pri" data-act="apply-var" data-k="'+kid+'" data-r="'+esc(g.rule)+'">Подставить</button><button data-act="copy-req" data-k="'+kid+'" data-r="'+esc(g.rule)+'">Запрос для ИИ</button></div>'+
+             '<div class="muted" style="margin-top:6px">Запрос содержит текст интерфейса. Вставляйте его только в ИИ, разрешённый службой безопасности. Плагин сам ничего не отправляет.</div></div>';}
+        h+='</div>';
+      });
+      if(g.list.length>200)h+='<div class="muted" style="padding:8px">Показаны первые 200 из '+g.list.length+' строк. Остальные появятся после правок.</div>';
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  h+='</div>';
+  var n=S.checked.size;
+  var el=$('t-check');
+  el.innerHTML=h+'<div class="actbar"><button class="pri" data-act="apply"'+(n?'':' disabled')+'>Применить'+(n?' · '+n:'')+'</button><button data-act="ck-safe" title="Отметить все безопасные правки">Отметить безопасные</button><button class="ghost" data-act="ck-none">Снять</button></div>';
+  el.querySelectorAll('input[data-ind]').forEach(function(i){i.indeterminate=true;});
+  if(S.scanning)updProgress();
+}
+var CHN={'?':'вопросительный знак','!':'восклицательный знак','(':'открывающая скобка',')':'закрывающая скобка',' ':'обычный пробел','\u00a0':'неразрывный пробел','\u2011':'неразрывный дефис','-':'дефис','\u2014':'длинное тире','\u2013':'среднее тире','"':'прямая кавычка','\u00ab':'«ёлочка» открывающая','\u00bb':'«ёлочка» закрывающая','\u2026':'многоточие','\n':'перенос строки','\t':'табуляция','.':'точка',',':'запятая'};
+function nameOf(str){
+  if(str==='')return 'ничего';
+  var parts=[],i;for(i=0;i<str.length;i++){var c=str[i];parts.push(CHN[c]||('«'+c+'»'));}
+  var out=[];parts.forEach(function(x,k){if(k&&parts[k-1]===x){out[out.length-1].n++;}else out.push({t:x,n:1});});
+  return out.map(function(o){return o.n>1?o.n+' × '+o.t:o.t;}).join(' + ');
+}
+function describeChange(from,to){
+  from=from||'';to=to||'';
+  var d=U.diffRange(from,to),del=from.substr(d.p,d.del),ins=d.ins;
+  function nm(x){return x.length<=12?nameOf(x):'«'+x+'»';}
+  if(!del&&!ins)return 'Текст не изменился';
+  if(!ins)return 'Убрали: '+nm(del);
+  if(!del)return 'Добавили: '+nm(ins);
+  if(del.length<=12&&ins.length<=12)return 'Заменили: '+nm(del)+' на '+nm(ins);
+  if(del.length>60||ins.length>60)return 'Фрагмент текста переписан';
+  return 'Заменили «'+del+'» на «'+ins+'»';
+}
+function hlText(t,p,len,cls){
+  var a=t.slice(0,p),m=t.slice(p,p+len),b=t.slice(p+len);
+  if(len===0)return vis(t.slice(0,p))+'<span class="'+cls+'">⌁</span>'+vis(b);
+  return vis(a)+'<span class="'+cls+'">'+(m.trim()===''?vis(m.replace(/ /g,'␣')):vis(m))+'</span>'+vis(b);
+}
+function feedGroups(){
+  var by={},out=[];
+  S.log.forEach(function(e){var k=e.batch+'|'+e.nodeId;if(!by[k]){by[k]={kind:'ok',bn:e.bn,time:e.time,nodeId:e.nodeId,name:e.name,page:e.page,before:e.before,after:e.after,changes:[],reverted:e.reverted,firstIdx:S.log.indexOf(e)};out.push(by[k]);}
+    by[k].changes.push({rule:e.rule,message:e.message,from:e.from,to:e.to});});
+  S.skipped.forEach(function(x){out.push({kind:'fail',bn:x.bn,time:x.time,nodeId:x.nodeId,name:x.name,page:x.page,code:x.code,detail:x.detail,changes:x.changes||[],before:x.before,after:x.after});});
+  out.forEach(function(g){g.status=g.kind==='fail'?'fail':g.reverted?'rev':'ok';});
+  return out.sort(function(a,b){return b.bn-a.bn;});
+}
+function renderLog(){
+  var all=feedGroups(),c={ok:0,fail:0,rev:0},rules={};
+  all.forEach(function(g){c[g.status]++;g.changes.forEach(function(x){rules[x.rule]=1;});});
+  var h='<div class="pad"><div class="row" style="margin-bottom:8px"><b style="flex:1;font-size:13px">История</b><button data-act="csv"'+(all.length?'':' disabled')+'>CSV</button><button data-act="log-now"'+(S.log.length?'':' disabled')+'>В файл</button></div>';
+  if(!all.length)return $('t-log').innerHTML=h+'<div class="empty"><b>Пока пусто</b>Здесь появятся применённые правки, откаты и причины, по которым что-то не применилось.</div></div>';
+  h+='<div class="stats"><div class="stat"><b>'+c.ok+'</b><span class="muted">применено</span></div><div class="stat"><b>'+c.fail+'</b><span class="muted">не применено</span></div><div class="stat"><b>'+c.rev+'</b><span class="muted">откатов</span></div></div>';
+  h+='<div class="seg" style="margin-top:10px">';
+  [['all','Все'],['ok','Применено'],['fail','Не применено'],['rev','Откат']].forEach(function(o){h+='<label><input type="radio" name="lfs" data-act="lf-status" value="'+o[0]+'"'+(S.lf.status===o[0]?' checked':'')+'>'+o[1]+'</label>';});
+  h+='</div><div class="row" style="margin-top:8px;flex-wrap:nowrap"><select data-act="lf-rule" style="flex:1;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px"><option value="">Все правила</option>';
+  Object.keys(rules).sort().forEach(function(r){h+='<option value="'+esc(r)+'"'+(S.lf.rule===r?' selected':'')+'>'+esc(r+(ruleTitle(r)?' · '+ruleTitle(r):''))+'</option>';});
+  h+='</select><input type="text" id="lfq" data-act="lf-q" placeholder="Поиск по слою или тексту" value="'+esc(S.lf.q)+'" style="flex:1"></div>';
+  h+='<div class="muted" style="margin-top:6px">'+(S.settings.writeLog?'Применённые правки дописываются в файл: страница «Лог Редполитики».':'Запись лога в файл выключена в настройках.')+'</div><div id="lglist"></div></div>';
+  $('t-log').innerHTML=h;renderLogList();
+}
+function renderLogList(){
+  var el=$('lglist');if(!el)return;
+  var q=S.lf.q.trim().toLowerCase(),seen={};
+  var list=feedGroups().filter(function(g){
+    if(S.lf.status!=='all'&&g.status!==S.lf.status)return false;
+    if(S.lf.rule&&!g.changes.some(function(x){return x.rule===S.lf.rule;}))return false;
+    if(q&&(g.name+' '+g.page+' '+g.before+' '+g.after).toLowerCase().indexOf(q)<0&&!g.changes.some(function(x){return (x.rule+' '+x.message).toLowerCase().indexOf(q)>=0;}))return false;
+    return true;});
+  if(!list.length){el.innerHTML='<div class="empty">Под фильтр ничего не подошло.</div>';return;}
+  var h='';
+  list.slice(0,150).forEach(function(g){
+    var tag=g.status==='ok'?'<span class="pill" style="background:rgba(48,190,90,.3)">применено</span>':g.status==='rev'?'<span class="pill">откат</span>':'<span class="pill" style="background:rgba(242,72,34,.3)">не применено</span>';
+    h+='<div class="lg"><div class="row">'+tag+'<span class="muted" style="margin-left:auto">'+esc(g.time)+'</span></div>'+
+      '<div style="margin-top:4px"><a style="cursor:pointer;color:var(--ac)" data-act="goto" data-id="'+esc(g.nodeId)+'">'+esc(g.page+' › '+g.name)+'</a></div>';
+    if(g.kind==='fail'){var R=REASON[g.code]||[g.code,''];
+      h+='<div class="note warn" style="margin:8px 0 0"><b>'+esc(R[0])+'.</b> '+esc(R[1])+(g.detail?' '+esc(g.detail):'')+'</div>';}
+    h+='<div style="margin-top:8px">';
+    g.changes.forEach(function(x){var url=ruleUrl(x.rule),t=ruleTitle(x.rule);
+      h+='<div class="chg"><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="code">'+esc(x.rule)+'</span><b style="flex:1;min-width:0">'+esc(t||x.message)+'</b>'+
+        (url?'<button class="ricon" data-act="url" data-u="'+esc(url)+'" aria-label="Открыть правило '+esc(x.rule)+' в Figma"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H3v8h8V9M8 2.5h3.5V6M11.5 2.5 6.5 7.5"/></svg><span>К правилу '+esc(x.rule)+'</span></button>':'')+'</div>'+
+        '<div style="margin-top:4px">'+esc(describeChange(x.from,x.to))+'</div></div>';});
+    var d=U.diffRange(g.before,g.after||g.before);
+    h+='</div><div class="pv"><span class="muted">было</span> '+(g.after?hlText(g.before,d.p,d.del,'found'):vis(g.before))+'</div>';
+    if(g.after)h+='<div class="pv to"><span class="muted">'+(g.kind==='fail'?'планировалось':'стало')+'</span> '+hlText(g.after,d.p,d.ins.length,'fixed')+'</div>';
+    if(g.status==='ok')h+='<div class="cact"><button class="ghost" data-act="undo" data-i="'+g.firstIdx+'">Откатить слой</button></div>';
+    h+='</div>';
+  });
+  if(list.length>150)h+='<div class="muted" style="padding:8px">Показаны первые 150 из '+list.length+'. Сузьте фильтр.</div>';
+  el.innerHTML=h;
+}
+function renderSet(){
+  var s=S.settings;
+  var h='<div class="pad"><div class="sec"><h4>Показ</h4>'+
+    '<label class="setrow"><span>Кандидаты<br><small class="muted">смысловые правила, которые плагин лишь находит</small></span><input class="sw" type="checkbox" data-act="opt" data-k="candidates"'+(s.candidates?' checked':'')+'></label>'+
+    '<label class="setrow" style="border:0"><span>Писать лог в файл<br><small class="muted">после каждого применения</small></span><input class="sw" type="checkbox" data-act="opt" data-k="writeLog"'+(s.writeLog?' checked':'')+'></label></div>'+
+    '<div class="sec"><h4>Роли текстов</h4><div class="muted" style="margin-bottom:8px">Строка «часть имени слоя = роль». Смотрим имя текста и родителей, ближайшие первыми. От роли зависят правила кнопок (E4).</div>'+
+    '<textarea id="roles" rows="9" style="font-family:ui-monospace,Menlo,monospace;font-size:11px">'+esc(S.roleText||U.DEFAULT_ROLEMAP)+'</textarea>'+
+    '<div class="row" style="margin-top:8px"><button class="pri" data-act="roles-save">Сохранить</button><button data-act="roles-reset">По умолчанию</button></div></div>'+
+    '<div class="sec"><h4>Игнорируемые фреймы и страницы</h4>';
+  if(!S.ignoreFrames.length)h+='<div class="muted">Пусто.</div>';
+  S.ignoreFrames.forEach(function(f,i){h+='<div class="setrow"><span>'+esc(f.name)+'</span><button class="ghost" data-act="unframe" data-i="'+i+'">Вернуть</button></div>';});
+  h+='<div class="row" style="margin-top:8px"><button data-act="frame-add">Игнорировать выделенное</button></div><div class="muted" style="margin-top:4px">Если ничего не выделено, в игнор уйдёт текущая страница.</div></div>'+
+    '<div class="sec"><h4>Игнорируемые замечания · '+S.ignore.size+'</h4>';
+  if(!S.ignore.size)h+='<div class="muted">Пусто.</div>';
+  var c=0;S.ignore.forEach(function(v,k){if(c++>=60)return;h+='<div class="setrow"><span><span class="code">'+esc(v.rule)+'</span> «'+esc(v.snip)+'»</span><button class="ghost" data-act="unignore" data-k="'+esc(k)+'">Вернуть</button></div>';});
+  if(S.ignore.size>60)h+='<div class="muted">Показаны первые 60.</div>';
+  $('t-set').innerHTML=h+'</div><div class="sec" style="border:0"><div class="muted">Редполитика · плагин, версия '+PLUGIN_VERSION+'<br>Правил в базе: '+Object.keys(RULE_NODES||{}).length+'. Плагин ничего не отправляет в сеть.</div></div></div>';
+}
+
+
+/* ---------- режим «фокус»: по одному слою, с навигацией и вариантами ---------- */
+function focusQueue(rule){
+  var g=S.groups.filter(function(x){return x.rule===rule;})[0],q=[];
+  if(!g)return q;
+  g.list.forEach(function(it){it.rule=rule;it.locs.forEach(function(l){q.push({it:it,loc:l});});});
+  return q;
+}
+function curFocus(){
+  var f=S.focus;if(!f)return null;
+  var q=focusQueue(f.rule);
+  if(!q.length)return null;
+  if(f.idx>=q.length)f.idx=q.length-1;if(f.idx<0)f.idx=0;
+  var c=q[f.idx];return{q:q,i:f.idx,n:q.length,it:c.it,loc:c.loc,node:S.nodes[c.loc.nodeId]};
+}
+function openFocus(rule,nodeId,kid){
+  var q=focusQueue(rule),idx=0;
+  for(var i=0;i<q.length;i++){if(q[i].loc.nodeId===nodeId&&(!kid||U.hash(q[i].it.key)===kid)){idx=i;break;}}
+  S.listY=window.scrollY||document.documentElement.scrollTop||0;
+  S.focus={rule:rule,idx:idx};S.focusGo=true;renderCheck();window.scrollTo(0,0);
+}
+function closeFocus(){S.focus=null;renderCheck();window.scrollTo(0,S.listY||0);}
+function stepFocus(d){var c=curFocus();if(!c)return;S.focus.idx=(c.i+d+c.n)%c.n;S.focusGo=true;renderCheck();window.scrollTo(0,0);}
+function variantsFor(it){
+  var out=[],t=it.text;
+  function add(label,txt){if(txt!==t&&txt.trim()&&!out.some(function(o){return o.text===txt;}))out.push({label:label,text:txt});}
+  if(canApply(it))add('Предложение плагина',U.applyIssues(t,[{start:it.start,end:it.end,replacement:it.replacement}]).text);
+  if(it.rule==='A6'&&/\?\s*$/.test(t))add('Без вопросительного знака',t.replace(/\?\s*$/,''));
+  if(it.rule==='A5'&&/!\s*$/.test(t))add('Без восклицательного знака',t.replace(/!\s*$/,''));
+  if(it.rule==='A7'&&/\s*\([^)]*\)/.test(t))add('Без скобок',t.replace(/\s*\([^)]*\)/g,'').replace(/\s{2,}/g,' ').trim());
+  if(it.rule==='A12'&&/(\u2026|\.\.\.)\s*$/.test(t))add('Без многоточия',t.replace(/(\u2026|\.\.\.)\s*$/,''));
+  return out;
+}
+function drawFocus(){
+  var c=curFocus(),el=$('t-check');
+  if(!c){S.focus=null;toast('В этой группе больше нет замечаний');drawCheck();return;}
+  var it=c.it,n=c.node,rule=S.focus.rule,url=ruleUrl(rule),dk='f|'+it.key;
+  if(S.focusGo){S.focusGo=false;send({type:'goto',id:c.loc.nodeId});}
+  var h='<div class="pad"><div class="row" style="flex-wrap:nowrap"><button class="ghost" data-act="f-back">← К списку</button><span class="muted" style="flex:1;text-align:center">'+(c.i+1)+' из '+c.n+'</span>'+
+    '<button data-act="f-prev" aria-label="Предыдущий">‹</button><button data-act="f-next" aria-label="Следующий">›</button></div>';
+  h+='<div class="card sev-'+it.severity+'"><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="code">'+esc(rule)+'</span><b style="flex:1;min-width:0">'+esc(ruleTitle(rule))+'</b>'+
+    (url?'<button class="ricon" data-act="url" data-u="'+esc(url)+'"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H3v8h8V9M8 2.5h3.5V6M11.5 2.5 6.5 7.5"/></svg><span>К правилу '+esc(rule)+'</span></button>':'')+'</div>'+
+    '<div style="margin-top:6px"><span class="dot"></span>'+esc(it.message)+(it.tier==='candidate'?' <span class="muted">· проверьте смысл</span>':'')+'</div>'+
+    '<div class="muted" style="margin-top:4px">'+esc(n?n.page+' › '+(n.top&&n.top!==n.name?n.top+' › ':'')+n.name:c.loc.nodeId)+(it.role?' · роль: '+it.role:'')+'</div>'+
+    '<div class="cact"><button class="ghost" data-act="goto" data-id="'+esc(c.loc.nodeId)+'">Показать на холсте</button></div>'+preview(it)+'</div>';
+  var vs=variantsFor(it);
+  h+='<h4 style="margin:14px 0 2px">Как переписать</h4>';
+  vs.forEach(function(v,i){
+    h+='<div class="card"><div class="muted">'+esc(v.label)+'</div><div class="pv to">'+vis(v.text)+'</div><div class="row" style="margin-top:8px"><button class="pri" data-act="f-apply" data-v="'+i+'">Применить</button>'+
+      (it.locs.length>1?'<button data-act="f-apply" data-v="'+i+'" data-all="1">Ко всем '+it.locs.length+'</button>':'')+'</div></div>';});
+  var draft=S.drafts[dk]!==undefined?S.drafts[dk]:(vs.length?vs[0].text:it.text);
+  h+='<div class="card"><div class="muted">Свой вариант</div><textarea id="fvar" data-draft="'+esc(dk)+'" rows="3" style="margin-top:6px">'+esc(draft)+'</textarea>'+
+    '<div class="row" style="margin-top:8px"><button class="pri" data-act="f-apply-custom">Применить</button>'+(it.locs.length>1?'<button data-act="f-apply-custom" data-all="1">Ко всем '+it.locs.length+'</button>':'')+'<button data-act="copy-req" data-k="'+U.hash(it.key)+'" data-r="'+esc(rule)+'">Запрос для ИИ</button></div>'+
+    '<div class="muted" style="margin-top:6px">Запрос содержит текст интерфейса. Вставляйте его только в ИИ, разрешённый службой безопасности. Плагин сам ничего не отправляет.</div></div></div>';
+  el.innerHTML=h+'<div class="actbar"><button data-act="f-next" style="flex:1">Пропустить</button><button data-act="f-ignore" style="flex:1">Игнорировать</button></div>';
+}
+
+/* ---------- события ---------- */
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-act]');if(!t)return;
+  var stop=ev.target.closest('[data-stop]');
+  var a=t.dataset.act;
+  if(a==='grp'&&stop&&stop!==t)return;
+  if(a==='tab'){S.tab=t.dataset.v;['check','log','set'].forEach(function(x){$('t-'+x).hidden=x!==S.tab;});document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.tab);});return;}
+  if(a==='grp'){S.open[t.dataset.r]=!S.open[t.dataset.r];renderCheck();return;}
+  if(a==='url'){ev.stopPropagation();send({type:'open-url',url:t.dataset.u});return;}
+  if(a==='goto'){send({type:'goto',id:t.dataset.id});return;}
+  if(a==='focus'){openFocus(t.dataset.r,t.dataset.id,t.dataset.k);return;}
+  if(a==='f-back'){closeFocus();return;}
+  if(a==='f-prev'){stepFocus(-1);return;}
+  if(a==='f-next'){stepFocus(1);return;}
+  if(a==='f-ignore'){var cf=curFocus();if(!cf)return;S.ignore.set(U.ignoreKey(cf.it.checkId,cf.it.text),{rule:S.focus.rule,snip:cf.it.text.slice(0,30)});persist();S.focusGo=true;recheckAll();renderAll();toast('Скрыто. Вернуть можно в «Настройках»');return;}
+  if(a==='f-apply'){var c2=curFocus();if(!c2)return;var vv=variantsFor(c2.it)[+t.dataset.v];if(!vv)return;applyText(c2.it,vv.text,t.dataset.all?null:c2.loc.nodeId);return;}
+  if(a==='f-apply-custom'){var c3=curFocus();if(!c3)return;var ta2=$('fvar');delete S.drafts[ta2.dataset.draft];applyText(c3.it,ta2.value,t.dataset.all?null:c3.loc.nodeId);return;}
+  if(a==='scan'){setBusy('Запускаю проверку…');send({type:'scan',scope:S.settings.scope,opts:S.settings,ignoreFrames:S.ignoreFrames});return;}
+  if(a==='cancel'){send({type:'cancel'});return;}
+  if(a==='scope-go'){S.settings.scope=t.dataset.v;persist();setBusy('Запускаю проверку…');send({type:'scan',scope:S.settings.scope,opts:S.settings,ignoreFrames:S.ignoreFrames});return;}
+  if(a==='locs'){S.openLocs[t.dataset.k]=!S.openLocs[t.dataset.k];renderCheck();return;}
+  if(a==='var'){S.openVar[t.dataset.k]=!S.openVar[t.dataset.k];renderCheck();return;}
+  if(a==='apply'){applySelected();return;}
+  if(a==='apply-var'){applyVariant(t.dataset.k);return;}
+  if(a==='ck-none'){S.checked.clear();renderCheck();return;}
+  if(a==='ck-safe'){S.groups.forEach(function(g){g.list.forEach(function(it){if(it.safe&&canApply(it))it.locs.forEach(function(l){S.checked.add(locKey(l));});});});renderCheck();return;}
+  if(a==='copy-req'){
+    var it=findItem(t.dataset.k);if(!it)return;
+    var txt=U.makeRequest(it,{rule:t.dataset.r,title:ruleTitle(t.dataset.r)});
+    var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast('Запрос скопирован');}catch(e){toast('Не удалось скопировать');}
+    document.body.removeChild(ta);return;}
+  if(a==='ignore'){
+    var it2=findItem(t.dataset.k);if(!it2)return;
+    S.ignore.set(U.ignoreKey(it2.checkId,it2.text),{rule:t.dataset.r,snip:it2.text.slice(0,30)});
+    persist();recheckAll();renderAll();toast('Скрыто. Вернуть можно в «Настройках»');return;}
+  if(a==='unignore'){S.ignore.delete(t.dataset.k);persist();recheckAll();renderAll();return;}
+  if(a==='unframe'){S.ignoreFrames.splice(+t.dataset.i,1);persist();renderSet();toast('Запустите проверку заново');return;}
+  if(a==='frame-add'){send({type:'add-ignore-frame'});return;}
+  if(a==='roles-save'){S.roleText=$('roles').value;loadRoleMap();persist();recheckAll();renderAll();toast('Роли сохранены');return;}
+  if(a==='roles-reset'){S.roleText='';loadRoleMap();persist();recheckAll();renderAll();return;}
+  if(a==='undo'){undoEntry(+t.dataset.i);return;}
+  if(a==='log-now'){setBusy('Записываю лог в файл…');send({type:'write-log',label:'Выгрузка '+stamp(),entries:S.log.map(function(e){return{rule:e.rule,name:e.name,nodeId:e.nodeId,before:e.before,after:e.after};})});return;}
+  if(a==='csv'){
+    function q(v){return '"'+String(v).replace(/"/g,'""')+'"';}
+    var rows=[['время','статус','правило','замечание','слой','страница','было','стало','причина']];
+    feedGroups().forEach(function(g){var R=REASON[g.code]||['',''];
+      g.changes.forEach(function(x){rows.push([g.time,g.status==='ok'?'применено':g.status==='rev'?'откат':'не применено',x.rule,x.message,g.name,g.page,g.before,g.after,g.kind==='fail'?R[0]+'. '+R[1]:'']);});});
+    var csv='\ufeff'+rows.map(function(r){return r.map(q).join(';');}).join('\n');
+    var u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    var an=document.createElement('a');an.href=u;an.download='redpolitika-log.csv';document.body.appendChild(an);an.click();document.body.removeChild(an);return;}
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target.closest('[data-act]');if(!t)return;var a=t.dataset.act;
+  if(a==='scope'){S.settings.scope=t.value;persist();return;}
+  if(a==='lf-status'){S.lf.status=t.value;renderLogList();return;}
+  if(a==='lf-rule'){S.lf.rule=t.value;renderLogList();return;}
+  if(a==='opt'){S.settings[t.dataset.k]=t.checked;persist();if(t.dataset.k==='candidates'){recheckAll();renderAll();}return;}
+  if(a==='loc-ck'){if(t.checked)S.checked.add(t.dataset.lk);else S.checked.delete(t.dataset.lk);renderCheck();return;}
+  if(a==='item-ck'){var it=findItem(t.dataset.k);if(!it)return;it.locs.forEach(function(l){if(t.checked)S.checked.add(locKey(l));else S.checked.delete(locKey(l));});renderCheck();return;}
+  if(a==='grp-safe'){var g=S.groups.filter(function(x){return x.rule===t.dataset.r;})[0];if(!g)return;
+    g.list.forEach(function(it){if(it.safe&&canApply(it))it.locs.forEach(function(l){if(t.checked)S.checked.add(locKey(l));else S.checked.delete(locKey(l));});});renderCheck();return;}
+});
+setBusy('Загрузка…');
+document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.id&&t.id.indexOf('var-')===0)S.drafts[t.id]=t.value;if(t&&t.id==='fvar')S.drafts[t.dataset.draft]=t.value;if(t&&t.dataset&&t.dataset.act==='lf-q'){S.lf.q=t.value;renderLogList();}});
+send({type:'init'});
+renderAll();
+</script></body></html>

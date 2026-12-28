@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/js/device.js" data-kind="game" data-phone="../classic/index.html"></script>
+<script src="../../assets/js/pixel-art.js"></script><meta name="robots" content="noindex"><title>Journey — Bozhena Ivanova</title>
+<link rel="stylesheet" href="../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/css/journey.css">
+<link rel="stylesheet" href="../../assets/css/game-ui.css">
+</head><body>
+<a class="skiplink" href="#nav">Menu</a>
+<section class="screen" id="intro" aria-label="Journey — Bozhena Ivanova">
+ <div class="frame" id="frame">
+  <img class="f base" id="p-wave" src="../../assets/img/journey/room-wave.webp" alt="">
+  <img class="f pose" id="p-ready" src="../../assets/img/journey/room-ready.webp" alt="">
+  <img class="f pose full" id="p-empty" src="../../assets/img/journey/room-empty.webp" alt="">
+  <div class="vig"></div>
+ </div>
+ <section class="bubble" id="bubble" role="dialog" aria-live="polite"><span class="name" id="who"></span><p class="greet" id="greet" hidden></p><p class="txt" id="txt"></p><div class="ui" id="ui"></div></section>
+</section>
+<section class="screen" id="map" aria-label="Interactive portfolio map" hidden>
+ <div class="bgblur"></div>
+ <div class="mapbox" id="mapbox">
+  <img src="../../assets/img/journey/map-base.webp" alt="" id="mapimg">
+  <img class="lay life lifeA" src="../../assets/img/journey/map-life-a.webp" alt="">
+  <img class="lay life lifeB" src="../../assets/img/journey/map-life-b.webp" alt="">
+  <div class="lay" id="buildings"></div>
+  <div class="lay" id="signs"></div>
+  <div class="lay" id="pins"></div>
+  <div class="lay" id="hots" style="pointer-events:auto"></div>
+  <div class="actor" id="cat" aria-hidden="true"></div>
+  <div class="actor" id="hero" aria-hidden="true"></div>
+  <div class="mb" id="mb" role="dialog" aria-live="polite" hidden></div>
+ </div>
+ <nav class="nav" id="nav" aria-label="Interactive portfolio map"></nav>
+ <p class="hint" id="hint"></p>
+</section>
+<script type="application/json" id="journey-text">
+{
+  "title": "Journey — Bozhena Ivanova",
+  "who": "Bozhena",
+  "role": "UX/UI Designer",
+  "other": "ru",
+  "classic": "Classic version",
+  "greet": "Hello, traveler!",
+  "lines": [
+    "I'm Bozhena, a UX/UI designer. I design complex digital products, from research to handoff to development.",
+    "This is the map of my portfolio: projects, experience, side projects and contacts. Come on, I'll show you the way!"
+  ],
+  "next": "Next",
+  "go": "Let's go!",
+  "open": "Open",
+  "close": "Close",
+  "start": "Where shall we go? Click any place on the map.",
+  "hint": "Click a building or a sign",
+  "brand": "Bozhena Ivanova",
+  "toMap": "To the map",
+  "places": {
+    "about": {
+      "name": "About me",
+      "sign": "About me",
+      "about": "The cottage workshop: who I am and how I work."
+    },
+    "resume": {
+      "name": "Experience",
+      "sign": "Experience",
+      "about": "The castle on the hill: my professional path."
+    },
+    "projects": {
+      "name": "Projects",
+      "sign": "Projects",
+      "about": "The big workshop: case studies and examples of work."
+    },
+    "side": {
+      "name": "Side projects",
+      "sign": "Side<br>projects",
+      "about": "Camp and observatory: experiments, AI and articles."
+    },
+    "contacts": {
+      "name": "Contact",
+      "sign": "Contact",
+      "about": "The lighthouse: write to me and I will answer."
+    }
+  }
+}
+</script>
+<script src="../../assets/js/journey.js"></script>
+</body></html>

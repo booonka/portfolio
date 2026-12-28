@@ -1,0 +1,133 @@
+/* Кейс «Автокредит»: прототип в двух темах. */
+.proto {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 22px 0 8px;
+}
+.pframe {
+  margin: 0;
+  text-align: center;
+}
+.pframe figcaption {
+  font:
+    600 15px Inter,
+    system-ui,
+    sans-serif;
+  margin-top: 12px;
+  color: inherit;
+}
+.pbox {
+  width: 373px;
+  height: 803px;
+  border-radius: 0;
+  overflow: hidden;
+  margin: 0 auto;
+  position: relative;
+}
+.pbox iframe {
+  width: 414px;
+  height: 892px;
+  border: 0;
+  display: block;
+  transform: scale(0.9);
+  transform-origin: 0 0;
+}
+.mnote {
+  border-left: 3px solid #c9a55a;
+  padding: 6px 12px;
+  margin: 14px 0;
+  font-size: 0.95em;
+  opacity: 0.9;
+}
+.pframe {
+  --w: 1;
+}
+@media (max-width: 480px) {
+  .pbox {
+    width: 323px;
+    height: 696px;
+  }
+  .pbox iframe {
+    transform: scale(0.78);
+  }
+  .pframe {
+    width: 323px;
+  }
+}
+body.case .case-layout > div,
+.case-layout > div > section,
+main .narrow {
+  min-width: 0;
+}
+.proto {
+  max-width: 100%;
+  min-width: 0;
+}
+.pbox iframe {
+  background: transparent;
+  color-scheme: normal;
+}
+.pbox .ps {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.pbox .ps iframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.prow {
+  text-align: center;
+  margin: 10px 0 0;
+}
+.prestart {
+  font:
+    600 14px/1.2 Inter,
+    system-ui,
+    sans-serif;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 100, 70, 0.45);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.prestart:hover,
+.prestart:focus-visible {
+  background: rgba(240, 185, 77, 0.25);
+}
+.figrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 14px 0 0;
+}
+.figlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 100, 70, 0.6);
+  font:
+    600 14px/1.2 Inter,
+    system-ui,
+    sans-serif;
+  text-decoration: none;
+  color: #4b2a12;
+  transition: background 0.2s;
+}
+.figlink:hover,
+.figlink:focus-visible {
+  background: rgba(240, 185, 77, 0.3);
+}

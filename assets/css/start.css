@@ -1,0 +1,521 @@
+/* Стартовая страница. */
+:root {
+  color-scheme: light;
+  --bg: #f7efe0;
+  --card: #fffaf2;
+  --ink: #2b1a0d;
+  --mute: #74573b;
+  --acc: #b4531a;
+  --acc-h: #963f0f;
+  --line: #2b1a0d;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+button {
+  font: inherit;
+}
+[data-en] {
+  display: none;
+}
+html[lang='en'] [data-ru] {
+  display: none;
+}
+html[lang='en'] [data-en] {
+  display: inline;
+}
+
+/* сцена: рисунок 1536×864, --u = сколько css-пикселей в одном пикселе рисунка (считает скрипт внизу) */
+.room {
+  position: relative;
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 600px;
+  background: #8a4a24;
+}
+.art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(1536px * var(--u, 1));
+  height: calc(864px * var(--u, 1));
+}
+.art canvas {
+  position: absolute;
+  display: block;
+}
+.art .base {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.art .pose {
+  left: calc(490px * var(--u, 1));
+  top: calc(340px * var(--u, 1));
+  width: calc(450px * var(--u, 1));
+  height: calc(460px * var(--u, 1));
+  visibility: hidden;
+}
+.art .blink {
+  animation: blink 4.8s step-end infinite;
+}
+@keyframes blink {
+  0% {
+    visibility: hidden;
+  }
+  95% {
+    visibility: visible;
+  }
+  98% {
+    visibility: hidden;
+  }
+}
+.room[data-on='game'] .read,
+.room[data-on='classic'] .joy {
+  visibility: visible;
+}
+.room[data-on] .blink {
+  animation: none;
+}
+
+/* ступенчатые углы, как у пиксельной рамки; тень рисуется тем же контуром */
+.hang {
+  position: absolute;
+  filter: drop-shadow(0 6px 0 rgba(43, 20, 5, 0.35));
+}
+.px {
+  --b: 3px;
+  background: var(--line);
+  clip-path: polygon(
+    0 calc(var(--b) * 2),
+    var(--b) calc(var(--b) * 2),
+    var(--b) var(--b),
+    calc(var(--b) * 2) var(--b),
+    calc(var(--b) * 2) 0,
+    calc(100% - var(--b) * 2) 0,
+    calc(100% - var(--b) * 2) var(--b),
+    calc(100% - var(--b)) var(--b),
+    calc(100% - var(--b)) calc(var(--b) * 2),
+    100% calc(var(--b) * 2),
+    100% calc(100% - var(--b) * 2),
+    calc(100% - var(--b)) calc(100% - var(--b) * 2),
+    calc(100% - var(--b)) calc(100% - var(--b)),
+    calc(100% - var(--b) * 2) calc(100% - var(--b)),
+    calc(100% - var(--b) * 2) 100%,
+    calc(var(--b) * 2) 100%,
+    calc(var(--b) * 2) calc(100% - var(--b)),
+    var(--b) calc(100% - var(--b)),
+    var(--b) calc(100% - var(--b) * 2),
+    0 calc(100% - var(--b) * 2)
+  );
+  padding: var(--b);
+}
+.px > .in {
+  background: var(--card);
+  clip-path: polygon(
+    0 var(--b),
+    var(--b) var(--b),
+    var(--b) 0,
+    calc(100% - var(--b)) 0,
+    calc(100% - var(--b)) var(--b),
+    100% var(--b),
+    100% calc(100% - var(--b)),
+    calc(100% - var(--b)) calc(100% - var(--b)),
+    calc(100% - var(--b)) 100%,
+    var(--b) 100%,
+    var(--b) calc(100% - var(--b)),
+    0 calc(100% - var(--b))
+  );
+}
+
+/* реплика героини */
+.sign {
+  z-index: 3;
+  left: var(--bx, 50%);
+  top: var(--by, 40px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(var(--bw, 420px), calc(100vw - 40px));
+  text-align: center;
+}
+.sign .in {
+  padding: calc(14px * var(--f, 1)) calc(24px * var(--f, 1)) calc(16px * var(--f, 1));
+}
+.sign h1 {
+  margin: 0;
+  font-size: calc(28px * var(--f, 1));
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.sign p {
+  margin: calc(6px * var(--f, 1)) 0 0;
+  color: var(--mute);
+  font-size: calc(16px * var(--f, 1));
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.tail {
+  position: absolute;
+  left: 50%;
+  bottom: -19px;
+  width: 40px;
+  height: 22px;
+  margin-left: -20px;
+  background: var(--line);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 6px,
+    calc(100% - 4px) 6px,
+    calc(100% - 4px) 10px,
+    calc(100% - 8px) 10px,
+    calc(100% - 8px) 14px,
+    calc(100% - 12px) 14px,
+    calc(100% - 12px) 18px,
+    calc(100% - 16px) 18px,
+    calc(100% - 16px) 100%,
+    16px 100%,
+    16px 18px,
+    12px 18px,
+    12px 14px,
+    8px 14px,
+    8px 10px,
+    4px 10px,
+    4px 6px,
+    0 6px
+  );
+}
+.tail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--card);
+  clip-path: polygon(
+    4px 0,
+    36px 0,
+    36px 2px,
+    32px 2px,
+    32px 6px,
+    28px 6px,
+    28px 10px,
+    24px 10px,
+    24px 16px,
+    16px 16px,
+    16px 10px,
+    12px 10px,
+    12px 6px,
+    8px 6px,
+    8px 2px,
+    4px 2px
+  );
+}
+
+/* листы на стене */
+.half {
+  z-index: 2;
+  width: var(--pw, 320px);
+  top: var(--py, 90px);
+  cursor: pointer;
+  transition: transform 0.16s steps(3);
+}
+.game {
+  left: var(--gx, 40px);
+}
+.classic {
+  left: var(--cx, 60%);
+}
+.half:hover,
+.half:focus-within {
+  transform: translateY(-6px);
+}
+.panel .in {
+  display: block;
+  padding: calc(12px * var(--f, 1)) calc(12px * var(--f, 1)) calc(18px * var(--f, 1));
+}
+.pic {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2/1;
+  border: 3px solid var(--line);
+  background: #949b4b;
+}
+.classic .pic {
+  background: #fff;
+}
+.pic img {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: auto;
+  left: 0;
+  top: 0;
+}
+.game .pic img {
+  width: 120%;
+  left: -10%;
+  top: -2%;
+}
+.lb {
+  animation: life 2.4s step-end infinite;
+}
+@keyframes life {
+  0% {
+    visibility: visible;
+  }
+  50% {
+    visibility: hidden;
+  }
+}
+.game .pic img {
+  transition: transform 1.2s ease-out;
+}
+.game:hover .pic img,
+.game:focus-within .pic img {
+  transform: scale(1.12);
+}
+.classic .pic img {
+  transition: transform 1.8s ease-in-out;
+}
+.classic:hover .pic img,
+.classic:focus-within .pic img {
+  transform: translateY(-56%);
+}
+.txt {
+  padding: calc(14px * var(--f, 1)) calc(8px * var(--f, 1)) 0;
+}
+.panel h2 {
+  margin: 0 0 calc(5px * var(--f, 1));
+  font-size: calc(21px * var(--f, 1));
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.panel p {
+  margin: 0 0 calc(14px * var(--f, 1));
+  color: var(--mute);
+  font-size: calc(15px * var(--f, 1));
+  line-height: 1.45;
+}
+.go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: calc(44px * var(--f, 1));
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 2px solid var(--acc);
+  font-weight: 600;
+  font-size: calc(16px * var(--f, 1));
+  text-decoration: none;
+}
+.game .go {
+  background: var(--acc);
+  color: #fff;
+}
+.game:hover .go {
+  background: var(--acc-h);
+  border-color: var(--acc-h);
+}
+.classic .go {
+  color: var(--acc);
+}
+.classic:hover .go {
+  background: var(--acc);
+  color: #fff;
+}
+.pin {
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  width: 15px;
+  height: 15px;
+  background:
+    linear-gradient(#e08a4a 0 0) 3px 3px/6px 6px,
+    linear-gradient(#b4531a 0 0) 3px 3px/9px 9px,
+    linear-gradient(var(--line) 0 0) 0 3px/15px 9px,
+    linear-gradient(var(--line) 0 0) 3px 0/9px 15px;
+  background-repeat: no-repeat;
+}
+.pin.l {
+  left: 16px;
+}
+.pin.r {
+  right: 16px;
+}
+.warn {
+  display: none;
+}
+.lang,
+.res {
+  position: fixed;
+  z-index: 6;
+  top: 20px;
+  background: rgba(18, 11, 7, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: #fff3e0;
+  font-weight: 600;
+  font-size: 14px;
+}
+.res {
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  text-decoration: none;
+}
+.res:hover {
+  background: #120b07;
+}
+.lang {
+  right: 20px;
+  display: flex;
+  padding: 3px;
+}
+.lang button {
+  min-width: 44px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.lang button[aria-pressed='true'] {
+  background: var(--acc);
+  color: #fff;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #fff;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+/* узкое окно: листы внизу, под героиней */
+.low .half {
+  top: auto;
+  bottom: 24px;
+}
+.short .pic {
+  display: none;
+}
+@media (max-width: 700px) {
+  .low.room {
+    height: auto;
+    min-height: 0;
+    padding: 0 20px 28px;
+  }
+  .low .half {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: 22px;
+  }
+  .low .game {
+    margin-top: var(--mt, 440px);
+  }
+  .lang,
+  .res {
+    position: absolute;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art *,
+  .lb {
+    animation: none !important;
+  }
+  .half,
+  .pic img {
+    transition: none !important;
+  }
+}
+/* телефон: только текст, без картинок */
+.is-phone body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 20px 32px;
+  height: auto;
+}
+.is-phone .art,
+.is-phone .pic,
+.is-phone .pin,
+.is-phone .tail {
+  display: none;
+}
+.is-phone .room {
+  display: contents;
+}
+.is-phone .hang {
+  position: static;
+  transform: none;
+  width: auto;
+  max-width: none;
+  filter: none;
+  margin: 0;
+}
+.is-phone .lang,
+.is-phone .res {
+  position: static;
+}
+.is-phone .lang {
+  align-self: flex-end;
+  order: -3;
+}
+.is-phone .sign {
+  order: -2;
+  text-align: left;
+}
+.is-phone .sign .px,
+.is-phone .sign .in {
+  background: none;
+  clip-path: none;
+  padding: 0;
+}
+.is-phone .classic {
+  order: -1;
+}
+.is-phone .panel .in {
+  padding: 8px 14px 20px;
+}
+.is-phone .panel .go {
+  justify-content: center;
+}
+.is-phone .game .go {
+  display: none;
+}
+.is-phone .warn {
+  display: block !important;
+  margin: 0 !important;
+}
+.is-phone .res {
+  justify-content: center;
+  background: none;
+  color: var(--acc);
+  border: 2px solid var(--acc);
+  min-height: 48px;
+  order: 3;
+  font-size: 16px;
+}

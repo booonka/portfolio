@@ -1,0 +1,30 @@
+/* Сцена «Контакты»: только отличия от scene.css. */
+.cscene {
+  --bubble-left: 25%;
+  --bubble-width: 25%;
+  --tail-left: 12%;
+}
+.cbg {
+  --bg: url(../img/contact/scene.webp);
+}
+.cgaze {
+  position: absolute;
+  left: -1.92%;
+  bottom: 6.98%;
+  width: 40.82%;
+  aspect-ratio: 1/1;
+  background: url(../img/contact/gaze.webp) 0 0/300% 300% no-repeat;
+  pointer-events: none;
+}
+/* bubble beside her head */
+@media (min-width: 701px) {
+  .cscene .cbubble {
+    top: auto !important;
+    bottom: 55.5%;
+  }
+  .cscene .cbubble::after {
+    left: -6px;
+    bottom: auto;
+    top: calc(50% - 7px);
+  }
+}

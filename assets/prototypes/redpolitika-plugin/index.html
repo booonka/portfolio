@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Плагин «Редполитика»: прототип</title>
+<style>
+@font-face{font-family:Inter;src:url(../../fonts/inter-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;src:url(../../fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:400 13px/1.4 Inter,system-ui,sans-serif;background:#e4e4e4;color:#1d2430;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid #1765b3;outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(348px,400px);height:100%}
+.cv{display:flex;flex-direction:column;min-height:0;min-width:0;position:relative}
+#pgs{display:flex;min-width:0}.top{display:flex;align-items:center;gap:4px;padding:8px 12px 8px 8px;border-bottom:1px solid #d2d2d2;background:#efefef;font-size:12px}
+.top .pg{padding:5px 8px;border-radius:7px;color:#4f4f4f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .pg[aria-pressed=true]{background:#fff;color:#1d2430;font-weight:600}
+#rst{margin-left:auto;color:#1765b3;font-weight:500;padding:5px 0;white-space:nowrap}
+#stage{flex:1;overflow:auto;padding:16px 18px 20px;min-height:0}
+.fr{background:#fff;border-radius:8px;padding:18px;max-width:460px;margin:0 auto 14px}
+.fr h2{font-size:20px;line-height:1.25;margin:8px 0;letter-spacing:-.01em}.fr h3{font-size:16px;margin:0 0 6px}
+.mut{color:#6b7482}.st{display:flex;gap:8px;align-items:center;margin-bottom:14px;color:#6b7482}
+.chip{background:#fdf0d8;color:#7a4b00;border-radius:6px;padding:3px 8px;font-weight:500;font-size:12px}
+.rw{display:grid;grid-template-columns:46% 1fr;gap:8px;padding:8px 0;border-top:1px solid #edeff2}.rw>:first-child{color:#6b7482}
+.sec{font-weight:600;margin:14px 0 4px}.p{margin:0 0 4px}
+.alert{background:#eef4fb;border-radius:8px;padding:10px 12px;margin-top:14px}
+.bt{display:flex;gap:8px;margin-top:14px}.bt>span{padding:8px 14px;border-radius:8px;background:#eef0f3;font-weight:500}.bt>span.pr{background:#1f5fd0;color:#fff}
+.t{cursor:default;border-radius:2px;white-space:pre-line}.t:hover{outline:1px solid #7fb6ee;outline-offset:2px}.t.sel{outline:2px solid #2883df;outline-offset:2px}
+.t.new{animation:nw 1.6s}@keyframes nw{0%,60%{background:#bfe8c4;color:#14361a}100%{background:transparent}}
+.lgf{background:#fff;padding:20px;width:max-content;font-size:12px}.lgf .V{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}.lgf .H{display:flex;gap:16px}.lgf a{cursor:pointer;text-decoration:underline}
+#rule{position:absolute;left:14px;right:14px;bottom:14px;background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.22);display:none;z-index:3}#rule.on{display:block}
+#rule b{display:block;padding-right:28px;margin-bottom:4px}#rule button{position:absolute;right:8px;top:8px;width:28px;height:28px;font-size:18px;line-height:1}
+.pl{background:#272727;display:flex;flex-direction:column;min-height:0;box-shadow:-6px 0 20px rgba(0,0,0,.18)}
+.ph{display:flex;align-items:center;gap:8px;padding:11px 14px;font-weight:600;font-size:12px;color:#fff;border-bottom:1px solid #3c3c3c}
+.ph i{font:700 9px/16px Inter;width:16px;height:16px;border-radius:3px;background:#fff;color:#272727;text-align:center;letter-spacing:-.05em}
+.pl iframe{flex:1;width:100%;border:0;display:block;min-height:0;background:#272727}
+@media(max-width:600px){.app{grid-template-columns:1fr;grid-template-rows:42% 58%}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style></head><body>
+<div class="app"><section class="cv" aria-label="Демо-макет"><div class="top"><span id="pgs"></span><button type="button" id="rst" title="Вернуть макет в исходное состояние">Сбросить</button></div><div id="stage"></div>
+<div id="rule" role="dialog" aria-label="Правило"><button type="button" aria-label="Закрыть">×</button><b></b><span></span></div></section>
+<section class="pl" aria-label="Плагин «Редполитика»"><div class="ph"><i aria-hidden="true">&lt;/&gt;</i>Редполитика</div><iframe id="ui" title="Панель плагина"></iframe></section></div>
+<script>
+/* Замена Figma для прототипа: дерево слоёв, выделение и страницы в памяти. Код плагина ниже работает поверх неё. */
+var RULE_TEXT={"A1":["Точка в конце короткого текста","Одно предложение — без точки. Два предложения и больше — с точками, включая последнюю. Правило работает для коротких элементов: тостов, тултипов, подсказок под полем, подписей и сообщений об ошибках."],"A2":["Кавычки","Названия продуктов, разделов, акций, тарифов, приложений и брендов пишем в кавычках-ёлочках. Внутри кавычек ставим „лапки“. Три уровня кавычек не используем: переписываем фразу."],"A3":["Неразрывные пробелы","Неразрывный пробел ставим: перед длинным тире; в названиях продуктов; внутри чисел и между числом и единицей или валютой: «8 ч 35 мин», «3 000 000 сум»; в телефонах. Задача редактора: чтобы не было висячих строк. На маленьких экранах можно пренебречь, если появляются пустоты. Предлоги, союзы и частицы — отдельное правило «Висячие предлоги»."],"A4":["Тире и дефис","Длинное тире между словами, с пробелами. Дефис внутри составных слов. Диапазоны — по правилу «Диапазоны»."],"A5":["Восклицательный знак","Восклицательный знак ставим при особенно радостной новости и в Справке для предупреждения. Больше нигде. В приветствии его нет: «Здравствуйте»."],"A6":["Вопросительный знак","Отвечаем на вопросы, а не задаём. Вопрос уместен там, где подсвечиваем важность действия, например удаление файла. Ставим в заголовке квиза: «Кого хотите записать на приём?» и при подтверждении критичного действия: «Удалить данные?». Не ставим в справочных попапах, тупиках, подсказках, кнопках и ссылках. Риторических вопросов и многоточий как художественных приёмов избегаем."],"A7":["Скобки","Скобки «шумят» и создают ощущение недоговорённости, поэтому уходим от них. Остаются в юридических документах. Если хочется заключить часть предложения в скобки, скорее всего она не нужна. Допускаются скобки для аббревиатуры при первом упоминании."],"A8":["Неразрывный дефис","Дефис в составных словах до 10 символов неразрывный: «QR‑код», «смс‑код». В словах с двумя дефисами и в длинных словах не ставим. Исключение — названия: «Хумо‑карта» всегда с неразрывным дефисом."],"A10":["Форматы файлов","Форматы файлов пишем маленькими буквами без точки: «файл pdf», «в формате jpg». После имени файла в загрузчике формат не пишем."],"A11":["Путь по интерфейсу","Путь из нескольких шагов показываем стрелкой вправо. Начинаем с опорного слова: «личный кабинет» или «система», иначе с глагола и двоеточия. Названия без кавычек, ссылка только на последний элемент, в заголовках стрелок нет."],"A12":["Многоточие","Многоточие не используем нигде: ни в тексте, ни в названиях кнопок, ссылок и полей, ни в индикаторах ожидания. Это устаревший приём. Вместо «Загрузка…» пишем, что происходит: «Загружаем данные»."],"A13":["Висячие предлоги","Предлог, союз или частица из одной – трёх букв не остаётся в конце строки. После него ставим неразрывный пробел: «в январе», «и в марте», «не знаю». «Бы», «ли», «же» склеиваем с предыдущим словом: «знаете ли».\n\nКак ввести неразрывный пробел:  Mac: Option + Пробел.  Windows: Alt + 0160 на цифровой клавиатуре."],"B2":["Разряды в числах","Разряды в числах от 4 знаков разделяются неразрывными пробелами. Валюту пишем по правилу B9."],"B3":["Десятичная часть","Запятая отделяет десятичную часть: «1,5 года», «3,5 см», «18,5%». «2.5 раза» плохо."],"B5":["Единицы измерения","КБ, МБ, ГБ, ТБ: две заглавные буквы, точку не ставим, например «128 ГБ в Облаке». Бит и байт пишем по‑русски, склоняем. Скорость интернета «Кбит, Мбит». Единицы «кг», «м», «л» без точки. Аббревиатуры заглавными без точек. Меры «м, см, мм, км/ч» без точек."],"B6":["Процент","От числа не отделяем: «100%». «25 %» плохо. Слово «процент» прописью только рядом с другим словом."],"B7":["Диапазоны","Диапазон пишем через среднее тире с неразрывными пробелами вокруг: «100 000 – 1 000 000 сум», «19 марта – 5 мая», «7 – 15 рабочих дней», «15:00 – 16:30», «25 – 27 сентября», «пн – пт»."],"B8":["Знаки «+», «~», «%», «/»","«+», «~», «%» пишем без пробела от числа. Математические знаки с неразрывными пробелами. Слеш не используем, кроме «км/ч» и «Мбит/с»: «сум в месяц», не «сум/мес»."],"B9":["Деньги","Сумма в сумах: число, неразрывный пробел, слово «сум»: «1 000 000 сум». Разряды неразрывными пробелами. Без числа словами строчными: «на счетах в сумах». «тыс.» с точкой, «млн» и «млрд» без точки. В диапазоне тысячи не сокращаем. Суммы не переносим. В таблицах и узких колонках вместо слова пишем код UZS: «1 000 000 UZS». Слово «сум» после числа не склоняем: «1 сум», «5 сум». Тийины обычно не показываем. Если они нужны, пишем через запятую: «1 500,50 сум»."],"B10":["Время","24‑часовой формат, через двоеточие. Интервал через среднее тире с неразрывными пробелами: «15:00 – 16:30». Часовой пояс — «по местному времени»; GMT, UTC и МСК не используем. Для длительности «ч» и «мин» без точки: «8 ч 35 мин», для времени суток «08:35». Дата и время в тексте: «22.01.2023 в 09:00». Если это не текст, а ячейка таблицы, карточка или поле, между датой и временем допустим буллит: «22.01.2023 • 09:00»."],"B11":["Дни недели и месяцы","Дни недели «пн», «вт», «ср», «чт», «пт», «сб», «вс» без точек в интерфейсах и рассылках. В информационных текстах без сокращений. В интервалах среднее тире с пробелами: «пн – пт». Месяц в тексте всегда словом."],"B12":["Формат даты","Цифрами с названием месяца: «5 марта», «до 15 марта 2027 года». Цифры, например «05.03», допустимы в таблицах, статусах, карточках, для дат нормативных актов и ведомств. Если рядом время, дату пишем цифрами: «22.01.2023 в 09:00». Год в цифровой дате пишем четырьмя цифрами: «05.03.2027», не «05.03.27»."],"B14":["Телефон","Телефон пишем через неразрывные пробелы, без скобок и дефисов: «+998 90 123 45 67»."],"B15":["Номер карты","Номер карты группами по 4 цифры: 1234 5678 9012 3456 с неразрывными пробелами."],"C1":["Буква «ё»","Буква «ё» ставится всегда."],"C5":["Модальные глаголы","Избегаем «можно, нужно, необходимо, должен, хочу». Не ставим условий. Исключение: «можно» оставляем, когда оно сообщает возможность без давления."],"C11":["Названия и термины","«Личный кабинет» строчными. Не «авторизация», а «войдите». «Служба поддержки», не «техподдержка». Иконка «три точки» называется «Все действия»."],"D3":["Длина предложения","Предложение до 15 слов без лишних предлогов и союзов. Где можно, вместо запятой точка. Прямой порядок слов."],"D6":["Не объясняем интерфейс","Не объясняем интерфейс и не называем функцию элемента: без «кнопку можно нажать», «в поле нужно ввести». Не начинаем лейбл и подсказку с «Введите», «Укажите», «Выберите»: «Укажите адрес» → «Адрес», «Введите данные счёта» → «Данные счёта». Повелительное допустимо в коротком тексте ошибки, например «Заполните поле», и в инструкции."],"E3":["Кнопка: инфинитив","Кнопка называет то, о чём просим пользователя. Глагол в инфинитиве: «Удалить», «Сохранить», «Взять кредит». Меньше повелительного наклонения: оно давит. Для пугающего действия «К + процесс», например «К оформлению». На кнопках и в названиях полей — инфинитив и существительное. Повелительное допустимо в коротком тексте ошибки и в инструкции."],"E4":["Кнопки: стандартные слова","«Показать все» раскрывает список на той же странице. «Посмотреть» ведёт на новый экран. «Подробнее». «Дальше». Согласие: «Понятно». Выход: «Отменить» или «Не сейчас», не «Позже», не «Назад»."],"F2":["Ошибка: что случилось и что делать","Помогаем здесь и сейчас: не бросаем фрустрированного человека, не пугаем и не погружаем в технические подробности. Не начинаем с «нет», «нельзя». Говорим, что можно сделать, или просим вернуться позже. Рассказываем, что произошло, объясняем, как исправить. Если в банке кто‑то может помочь, говорим об этом. Заголовок и подзаголовок до двух строк. Семь типов ошибок: доступа, массовый сбой, загрузки, подключения, универсальная, контекстная, 404. Заголовок не называет ошибку словом «Ошибка»: он говорит, что случилось, например «Данные не загрузились». Кнопка не «ОК», а действие или «Понятно». Не обвиняем пользователя: вместо «Вы неправильно ввели пароль» пишем «Пароль не подошёл»."],"F3":["Ошибки валидации","Под полем, безлично: «Не меньше 8 цифр», «Не должно быть пробела». Одно сообщение на одну ошибку. Пустое обязательное: «Заполните поле». Сначала как заполнить, если длинно, в чём ошибка. «Не меньше», не «не менее». Совет, что сделать, показываем у поля, как в ошибках валидации, а не во всплывающей подсказке. Констатация «Неверный формат» не годится: нужен совет."],"G2":["Раскладка букв","Латинские буквы, похожие на русские, например «С», «А», «М», ломают чтение скринридером и поиск. Проверяем при копировании из макета и документов."]};
+var figma=(function(){
+var uid=1,byId={},cbs=[],sel=[],cur,fresh={},ui=document.getElementById('ui'),stage=document.getElementById('stage');
+function N(type,name){this.type=type;this.id='1:'+(uid++);this.name=name||type;this.parent=null;this.visible=true;this.locked=false;this.pd={};byId[this.id]=this;if(type!=='TEXT')this.children=[];else this.characters=''}
+N.prototype={
+appendChild:function(c){this.insertChild(this.children.length,c)},
+insertChild:function(i,c){if(c.parent){var a=c.parent.children;a.splice(a.indexOf(c),1)}c.parent=this;this.children.splice(i,0,c)},
+getPluginData:function(k){return this.pd[k]||''},setPluginData:function(k,v){this.pd[k]=v},
+findAllWithCriteria:function(o){var r=[];(function w(n){n.children.forEach(function(c){if(o.types.indexOf(c.type)>=0)r.push(c);if(c.children)w(c)})})(this);return r},
+resize:function(w){this.width=w},loadAsync:function(){return Promise.resolve()},
+getStyledTextSegments:function(){return[{fontName:{family:'Inter',style:'Regular'}}]},
+deleteCharacters:function(a,b){this.characters=this.characters.slice(0,a)+this.characters.slice(b);fresh[this.id]=1;later()},
+insertCharacters:function(i,s){this.characters=this.characters.slice(0,i)+s+this.characters.slice(i);fresh[this.id]=1;later()},
+setRangeHyperlink:function(a,b,l){this.link=l},setRangeTextDecoration:function(){}};
+var root=new N('DOCUMENT','Демо');
+function mk(type,name,kids,o){var n=new N(type,name);(kids||[]).forEach(function(k){n.appendChild(k)});for(var k in o||{})n[k]=o[k];return n}
+function T(name,s,o){var n=mk('TEXT',name,null,o);n.characters=s;return n}
+var K={};
+function k(key,n){K[key]=n;return n}
+root.appendChild(mk('PAGE','Вклад',[mk('FRAME','Карточка вклада',[
+ k('bc',T('Breadcrumb','Каталог продуктов')),k('h',T('Title','Вклад "Накопительный"')),
+ mk('INSTANCE','Status',[k('sl',T('Label','Cтатус')),k('sv',T('Badge','На согласовании'))]),
+ mk('INSTANCE','InfoRow',[k('r1',T('Label','Срок вклада')),k('v1',T('Value','12-24 месяца'))]),
+ mk('INSTANCE','InfoRow',[k('r2',T('Label','Минимальная сумма')),k('v2',T('Value','1000000\u00a0сум'))]),
+ mk('INSTANCE','InfoRow',[k('r3',T('Label','Ставка')),k('v3',T('Value','21.5%'))]),
+ mk('INSTANCE','InfoRow',[k('r4',T('Label','Дата запуска')),k('v4',T('Value','01.09.26'))]),
+ k('d1',T('Heading','Описание')),k('d2',T('Text','Для физических  лиц, с выплатой в конце срока')),
+ k('u1',T('Heading','Условия')),k('u2',T('Text','Пополнять и снимать деньги клиент может без потери процентов')),
+ k('c1',T('Heading','Документы')),k('c2',T('Link','Расчет процентов')),k('c3',T('Link','Тарифы (с сентября)')),
+ k('al',T('Hint','Заполните все поля.')),
+ mk('INSTANCE','Button',[k('b1',T('Label','Отправить'))]),mk('INSTANCE','Button',[k('b2',T('Label','Сохранить'))]),
+ T('Hint','Загрузка…',{visible:false}),T('Hint','Готово!',{visible:false})])]));
+root.appendChild(mk('PAGE','Заявка',[mk('FRAME','Статус заявки',[
+ k('z1',T('Title','Заявка отклонена')),k('z2',T('Text','Клиент не прошёл проверку - нет справки о доходах')),
+ k('z3',T('Label','Справка')),k('z4',T('Value','Формат PDF, до 10 mb')),k('z5',T('Label','Поддержка')),k('z6',T('Value','+998 71 200-00-00')),
+ k('z7',T('Label','График')),k('z8',T('Value','пн - пт, 9:00-18:00')),
+ mk('INSTANCE','Button',[k('z9',T('Label','Далее'))]),mk('INSTANCE','Button',[k('z0',T('Label','Назад'))])])]));
+cur=root.children[0];
+function e(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function x(n){n=typeof n==='string'?K[n]:n;return'<span class="t'+(sel.indexOf(n)>=0?' sel':'')+(fresh[n.id]?' new':'')+'" data-n="'+n.id+'">'+e(n.characters)+'</span>'}
+function rw(a,b){return'<div class="rw"><div>'+x(a)+'</div><div>'+x(b)+'</div></div>'}
+var V={'Вклад':function(){return'<div class="fr"><div class="mut" style="font-size:12px">'+x('bc')+'</div><h2>'+x('h')+'</h2><div class="st">'+x('sl')+'<span class="chip">'+x('sv')+'</span></div>'+rw('r1','v1')+rw('r2','v2')+rw('r3','v3')+rw('r4','v4')+'<div class="sec">'+x('d1')+'</div><p class="p">'+x('d2')+'</p><div class="sec">'+x('u1')+'</div><p class="p">'+x('u2')+'</p><div class="sec">'+x('c1')+'</div><p class="p">'+x('c2')+'</p><p class="p">'+x('c3')+'</p><div class="alert">'+x('al')+'</div><div class="bt"><span class="pr">'+x('b1')+'</span><span>'+x('b2')+'</span></div></div>'},
+'Заявка':function(){return'<div class="fr"><h2 style="margin-top:0">'+x('z1')+'</h2><p class="p" style="margin-bottom:14px">'+x('z2')+'</p>'+rw('z3','z4')+rw('z5','z6')+rw('z7','z8')+'<div class="bt"><span class="pr">'+x('z9')+'</span><span>'+x('z0')+'</span></div></div>'}};
+function gen(n){if(n.type==='TEXT'){var l=n.link,c=e(n.characters);if(l&&l.type==='NODE')c='<a data-go="'+l.value+'">'+c+'</a>';else if(l)c='<a data-url="'+e(l.value)+'">'+c+'</a>';return'<div style="width:'+(n.width?n.width+'px':'auto')+';'+(n.fontName.style==='Medium'?'font-weight:600;':'')+'font-size:'+n.fontSize+'px">'+c+'</div>'}
+return'<div class="'+(n.layoutMode==='HORIZONTAL'?'H':'V')+'">'+n.children.map(gen).join('')+'</div>'}
+var q,want;
+function later(){if(!q)q=setTimeout(draw,0)}
+function draw(){clearTimeout(q);q=0;document.getElementById('pgs').innerHTML=root.children.map(function(p){return'<button type="button" class="pg" aria-pressed="'+(p===cur)+'" data-p="'+p.id+'">'+e(p.name)+'</button>'}).join('');
+stage.innerHTML=V[cur.name]?V[cur.name]():'<div class="lgf">'+cur.children.map(gen).join('')+'</div>';fresh={};
+if(want){var m=stage.querySelector('[data-n="'+want+'"]');want=0;if(m){var a=m.getBoundingClientRect(),b=stage.getBoundingClientRect();if(a.top<b.top+10||a.bottom>b.bottom-10)stage.scrollTop+=a.top-b.top-b.height/2}}}
+function setSel(v){sel=v;cbs.forEach(function(f){f()});later()}
+Object.defineProperty(N.prototype,'selection',{get:function(){return this===cur?sel:[]},set:function(v){setSel(v)}});
+function go(id){var n=byId[id];if(!n)return;var p=n;while(p.type!=='PAGE')p=p.parent;cur=p;want=id;setSel([n])}
+function showRule(u){var c=(u.match(/node-id=([A-ZА-Я]+\d*)/)||[])[1],r=RULE_TEXT[c],b=document.getElementById('rule');if(!r)return;b.querySelector('b').textContent=c+' · '+r[0];b.querySelector('span').textContent=r[1];b.classList.add('on')}
+document.addEventListener('click',function(ev){var t=ev.target.closest('[data-n]'),p=ev.target.closest('[data-p]'),g=ev.target.closest('[data-go]'),u=ev.target.closest('[data-url]');
+if(ev.target.closest('#rst')){location.reload();return}if(ev.target.closest('#rule button')){document.getElementById('rule').classList.remove('on');return}
+if(p){cur=byId[p.dataset.p];stage.scrollTop=0;setSel([]);return}if(g){go(g.dataset.go);return}if(u){showRule(u.dataset.url);return}
+if(t){var n=byId[t.dataset.n];setSel(sel[0]===n?[]:[n])}else if(ev.target.closest('#stage')&&sel.length)setSel([])});
+var F={root:root,ui:{onmessage:null,resize:function(){},postMessage:function(m){if(ui.contentWindow)ui.contentWindow.postMessage({pluginMessage:m},'*')}},
+showUI:function(){},on:function(n,f){cbs.push(f)},
+clientStorage:{getAsync:function(){return Promise.resolve(null)},setAsync:function(){return Promise.resolve()}},
+get currentPage(){return cur},setCurrentPageAsync:function(p){cur=p;sel=[];later();return Promise.resolve()},
+getNodeByIdAsync:function(id){return Promise.resolve(byId[id]||null)},viewport:{scrollAndZoomIntoView:function(n){want=n[0].id;later()}},
+loadFontAsync:function(){return Promise.resolve()},commitUndo:function(){},openExternal:showRule,
+createText:function(){return new N('TEXT','Text')},createFrame:function(){return new N('FRAME','Frame')},createPage:function(){var p=new N('PAGE','Page');root.appendChild(p);later();return p}};
+window.addEventListener('message',function(ev){if(ev.source!==ui.contentWindow||!ev.data||!ev.data.pluginMessage||!F.ui.onmessage)return;var m=ev.data.pluginMessage;
+/* пауза только для того, чтобы проверка крошечного макета была заметна глазу */
+if(m.type==='scan')setTimeout(function(){F.ui.onmessage(m)},600);else F.ui.onmessage(m)});
+draw();return F})();
+var __html__='';
+</script>
+<script>/* Редполитика: часть плагина в песочнице Figma. Читает слои, меняет текст, пишет лог. Ничего не отправляет наружу. */
+figma.showUI(__html__, { width: 440, height: 680, themeColors: true });
+
+var RULES_FILE = 'demo';
+var RULE_NODES = {"A1":"A1","A2":"A2","A3":"A3","A4":"A4","A5":"A5","A6":"A6","A7":"A7","A8":"A8","A9":"A9","A10":"A10","A11":"A11","A12":"A12","A13":"A13","A14":"A14","B1":"B1","B2":"B2","B3":"B3","B4":"B4","B5":"B5","B6":"B6","B7":"B7","B8":"B8","B9":"B9","B10":"B10","B11":"B11","B12":"B12","B13":"B13","B14":"B14","B15":"B15","B16":"B16","C1":"C1","C2":"C2","C3":"C3","C4":"C4","C5":"C5","C6":"C6","C7":"C7","C8":"C8","C9":"C9","C10":"C10","C11":"C11","C12":"C12","C13":"C13","D1":"D1","D2":"D2","D3":"D3","D4":"D4","D5":"D5","D6":"D6","D7":"D7","D8":"D8","E1":"E1","E2":"E2","E3":"E3","E4":"E4","E5":"E5","E6":"E6","E7":"E7","E8":"E8","E9":"E9","E10":"E10","E11":"E11","E12":"E12","E13":"E13","E14":"E14","E15":"E15","E16":"E16","F1":"F1","F2":"F2","F3":"F3","F4":"F4","F5":"F5","F6":"F6","F7":"F7","F8":"F8","G1":"G1","G2":"G2","G3":"G3"};
+var cancelled = false;
+var LOG_PAGE = 'Лог Редполитики';
+
+function post(m) { figma.ui.postMessage(m); }
+function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+/* --- состояние: файл (общее для команды) и аккаунт (личные настройки) --- */
+async function loadState() {
+  var raw = figma.root.getPluginData('rp-state');
+  var st = {};
+  try { st = raw ? JSON.parse(raw) : {}; } catch (e) { st = {}; }
+  var settings = null;
+  try { settings = await figma.clientStorage.getAsync('rp-settings'); } catch (e) {}
+  try {
+    var size = await figma.clientStorage.getAsync('rp-size');
+    if (size && size.w && size.h) figma.ui.resize(size.w, size.h);
+  } catch (e) {}
+  return {
+    ignore: st.ignore || [], ignoreFrames: st.ignoreFrames || [], roleText: st.roleText || '',
+    settings: settings || {}, fileName: figma.root.name
+  };
+}
+async function saveState(m) {
+  figma.root.setPluginData('rp-state', JSON.stringify({ ignore: m.ignore || [], ignoreFrames: m.ignoreFrames || [], roleText: m.roleText || '' }));
+  try { await figma.clientStorage.setAsync('rp-settings', m.settings || {}); } catch (e) {}
+}
+
+function selInfo() {
+  var s = figma.currentPage.selection;
+  return { count: s.length, names: s.slice(0, 3).map(function (n) { return n.name; }) };
+}
+figma.on('selectionchange', function () { post({ type: 'selection', sel: selInfo() }); });
+
+/* --- обход --- */
+function pageOf(n) { while (n && n.type !== 'PAGE') n = n.parent; return n; }
+
+function describe(t, o, ignoredIds) {
+  var top = '', chain = [t.name], hidden = !t.visible, locked = !!t.locked, inInstance = false, inMaster = false, ignored = false;
+  var p = t.parent, depth = 0;
+  while (p && p.type !== 'PAGE' && p.type !== 'DOCUMENT') {
+    if (depth < 6) chain.push(p.name);
+    if (p.visible === false) hidden = true;
+    if (p.locked) locked = true;
+    if (p.type === 'INSTANCE') inInstance = true;
+    if (p.type === 'COMPONENT' || p.type === 'COMPONENT_SET') inMaster = true;
+    if (ignoredIds[p.id]) ignored = true;
+    if (p.parent && p.parent.type === 'PAGE') top = p.name;
+    p = p.parent; depth++;
+  }
+  var pg = pageOf(t);
+  if (pg && ignoredIds[pg.id]) ignored = true;
+  return {
+    id: t.id, text: t.characters, name: t.name, top: top, chain: chain, page: pg ? pg.name : '', pageId: pg ? pg.id : '',
+    hidden: hidden, locked: locked, inInstance: inInstance, inMaster: inMaster, ignored: ignored,
+    missingFont: !!t.hasMissingFont
+  };
+}
+
+function wantNode(r, o) {
+  if (r.ignored) return false;
+  if (!r.text || !/\S/.test(r.text)) return false;
+  if (r.hidden && !o.hidden) return false;
+  if (r.locked && !o.locked) return false;
+  if (r.inInstance && !o.instances) return false;
+  if (r.inMaster && !o.masters) return false;
+  return true;
+}
+
+async function collectFrom(root, found) {
+  if (root.type === 'TEXT') { found.push(root); return; }
+  if ('findAllWithCriteria' in root) {
+    var l = root.findAllWithCriteria({ types: ['TEXT'] });
+    for (var i = 0; i < l.length; i++) found.push(l[i]);
+  }
+}
+
+async function scan(m) {
+  cancelled = false;
+  var o = m.opts || {};
+  var ignoredIds = {};
+  (m.ignoreFrames || []).forEach(function (f) { ignoredIds[f.id] = true; });
+  var roots = [];
+  var total = 0, skipped = { hidden: 0, locked: 0, instances: 0, masters: 0, ignored: 0 };
+  try {
+    if (m.scope === 'selection') {
+      var sel = figma.currentPage.selection;
+      if (!sel.length) { post({ type: 'scan-error', code: 'empty-selection' }); return; }
+      roots = [{ page: figma.currentPage, nodes: sel.slice() }];
+    } else if (m.scope === 'page') {
+      roots = [{ page: figma.currentPage, nodes: null }];
+    } else {
+      roots = figma.root.children.map(function (p) { return { page: p, nodes: null }; });
+    }
+    post({ type: 'scan-start', pages: roots.length });
+    for (var ri = 0; ri < roots.length; ri++) {
+      if (cancelled) break;
+      var pg = roots[ri].page;
+      if (ignoredIds[pg.id] || (m.scope === 'file' && pg.name === LOG_PAGE)) { skipped.ignored++; continue; }
+      if (m.scope === 'file') await figma.setCurrentPageAsync(pg);
+      var found = [];
+      var nodes = roots[ri].nodes || pg.children;
+      for (var k = 0; k < nodes.length; k++) await collectFrom(nodes[k], found);
+      var batch = [];
+      for (var i = 0; i < found.length; i++) {
+        if (cancelled) break;
+        var r = describe(found[i], o, ignoredIds);
+        if (r.ignored) { skipped.ignored++; continue; }
+        if (!wantNode(r, o)) {
+          if (r.hidden && !o.hidden) skipped.hidden++;
+          else if (r.locked && !o.locked) skipped.locked++;
+          else if (r.inInstance && !o.instances) skipped.instances++;
+          else if (r.inMaster && !o.masters) skipped.masters++;
+          continue;
+        }
+        batch.push(r); total++;
+        if (batch.length >= 300) {
+          post({ type: 'scan-chunk', nodes: batch, page: pg.name, pageIndex: ri + 1, pages: roots.length });
+          batch = [];
+          await tick();
+        }
+      }
+      if (batch.length) post({ type: 'scan-chunk', nodes: batch, page: pg.name, pageIndex: ri + 1, pages: roots.length });
+      await tick();
+    }
+    post({ type: 'scan-done', total: total, skipped: skipped, cancelled: cancelled });
+  } catch (e) {
+    post({ type: 'scan-error', code: 'exception', message: String(e && e.message || e) });
+  }
+}
+
+/* --- переход к слою --- */
+async function goto(id) {
+  var n = await figma.getNodeByIdAsync(id);
+  if (!n) { post({ type: 'toast', text: 'Слой не найден: возможно, удалён' }); return; }
+  var pg = pageOf(n);
+  if (pg && pg.id !== figma.currentPage.id) await figma.setCurrentPageAsync(pg);
+  figma.currentPage.selection = [n];
+  figma.viewport.scrollAndZoomIntoView([n]);
+}
+
+/* --- правка текста: меняется только изменённый кусок, стили вокруг сохраняются --- */
+function diffRange(a, b) {
+  var p = 0, la = a.length, lb = b.length;
+  while (p < la && p < lb && a[p] === b[p]) p++;
+  var s = 0;
+  while (s < la - p && s < lb - p && a[la - 1 - s] === b[lb - 1 - s]) s++;
+  return { p: p, del: la - p - s, ins: b.slice(p, lb - s) };
+}
+function setTextKeepStyle(node, oldText, newText) {
+  var d = diffRange(oldText, newText);
+  if (d.del > 0) node.deleteCharacters(d.p, d.p + d.del);
+  if (d.ins) node.insertCharacters(d.p, d.ins, d.p > 0 ? 'BEFORE' : 'AFTER');
+}
+
+async function applyOne(ch) {
+  var n;
+  try { n = await figma.getNodeByIdAsync(ch.id); } catch (e) { n = null; }
+  if (!n || n.removed) return { id: ch.id, status: 'missing' };
+  if (n.type !== 'TEXT') return { id: ch.id, status: 'missing' };
+  var pg = pageOf(n);
+  var res = { id: ch.id, name: n.name, page: pg ? pg.name : '', pageId: pg ? pg.id : '' };
+  if (n.locked) { res.status = 'locked'; return res; }
+  var l = n.parent; while (l && l.type !== 'PAGE') { if (l.locked) { res.status = 'locked'; return res; } l = l.parent; }
+  if (n.characters !== ch.expected) { res.status = 'changed'; return res; }
+  try {
+    var segs = n.getStyledTextSegments(['fontName']);
+    var seen = {};
+    for (var i = 0; i < segs.length; i++) {
+      var k = segs[i].fontName.family + '|' + segs[i].fontName.style;
+      if (!seen[k]) { seen[k] = 1; await figma.loadFontAsync(segs[i].fontName); }
+    }
+  } catch (e) { res.status = 'font'; return res; }
+  try {
+    setTextKeepStyle(n, ch.expected, ch.text);
+    res.status = n.characters === ch.text ? 'ok' : 'error';
+  } catch (e) { res.status = 'error'; res.message = String(e && e.message || e); }
+  return res;
+}
+
+async function apply(m) {
+  var results = [];
+  for (var i = 0; i < m.changes.length; i++) {
+    results.push(await applyOne(m.changes[i]));
+    if (i % 25 === 24) { post({ type: 'apply-progress', done: i + 1, total: m.changes.length }); await tick(); }
+  }
+  try { figma.commitUndo(); } catch (e) {}
+  post({ type: 'apply-result', batch: m.batch, results: results });
+}
+
+/* --- лог в файле: страница «Лог Редполитики», на ней фрейм с запусками --- */
+function ruleUrl(rule) {
+  var id = RULE_NODES[rule];
+  if (!id) return null;
+  return 'https://www.figma.com/design/' + RULES_FILE + '/?node-id=' + id.replace(':', '-');
+}
+
+async function textCell(parent, str, w, font, link) {
+  var t = figma.createText();
+  t.fontName = font;
+  t.fontSize = 12;
+  t.characters = str === '' ? ' ' : str.replace(/\u00a0/g, ' ').replace(/\u2011/g, '-');
+  parent.appendChild(t);
+  t.textAutoResize = 'HEIGHT';
+  t.resize(w, t.height);
+  if (link && str) {
+    try { t.setRangeHyperlink(0, t.characters.length, link); } catch (e) {}
+    t.setRangeTextDecoration(0, t.characters.length, 'UNDERLINE');
+  }
+  return t;
+}
+
+async function writeLog(m) {
+  var reg = { family: 'Inter', style: 'Regular' }, med = { family: 'Inter', style: 'Medium' };
+  await figma.loadFontAsync(reg); await figma.loadFontAsync(med);
+  var page = figma.root.children.filter(function (p) { return p.name === LOG_PAGE; })[0];
+  if (!page) { page = figma.createPage(); page.name = LOG_PAGE; }
+  await page.loadAsync();
+  var host = page.children.filter(function (c) { return c.type === 'FRAME' && c.getPluginData('rp-log') === '1'; })[0];
+  if (!host) {
+    host = figma.createFrame();
+    host.name = 'Лог Редполитики';
+    host.setPluginData('rp-log', '1');
+    host.layoutMode = 'VERTICAL'; host.primaryAxisSizingMode = 'AUTO'; host.counterAxisSizingMode = 'AUTO';
+    host.paddingLeft = host.paddingRight = host.paddingTop = host.paddingBottom = 32;
+    host.itemSpacing = 32;
+    host.fills = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1 } }];
+    page.appendChild(host);
+    host.x = 0; host.y = 0;
+  }
+  var run = figma.createFrame();
+  run.name = m.label;
+  run.layoutMode = 'VERTICAL'; run.primaryAxisSizingMode = 'AUTO'; run.counterAxisSizingMode = 'AUTO';
+  run.itemSpacing = 8; run.fills = [];
+  host.insertChild(0, run);
+  var title = figma.createText();
+  title.fontName = med; title.fontSize = 16; title.characters = m.label;
+  run.appendChild(title);
+  var W = [90, 160, 240, 240];
+  function row(cells, head) {
+    var r = figma.createFrame();
+    r.layoutMode = 'HORIZONTAL'; r.primaryAxisSizingMode = 'AUTO'; r.counterAxisSizingMode = 'AUTO';
+    r.itemSpacing = 16; r.fills = [];
+    run.appendChild(r);
+    return r;
+  }
+  var h = row();
+  var heads = ['Правило', 'Слой', 'Было', 'Стало'];
+  for (var i = 0; i < 4; i++) await textCell(h, heads[i], W[i], med);
+  for (var k = 0; k < m.entries.length; k++) {
+    var e = m.entries[k];
+    var r = row();
+    var url = ruleUrl(e.rule);
+    await textCell(r, e.rule === 'ТЕХ' ? 'ТЕХ' : e.rule, W[0], reg, url ? { type: 'URL', value: url } : null);
+    await textCell(r, e.name, W[1], reg, { type: 'NODE', value: e.nodeId });
+    await textCell(r, e.before, W[2], reg);
+    await textCell(r, e.after, W[3], reg);
+    if (k % 20 === 19) await tick();
+  }
+  post({ type: 'log-written', page: LOG_PAGE, frameId: run.id });
+}
+
+async function addIgnoreFrame() {
+  var sel = figma.currentPage.selection;
+  var items = sel.length ? sel.map(function (n) { return { id: n.id, name: n.name }; }) : [{ id: figma.currentPage.id, name: figma.currentPage.name + ' (страница)' }];
+  post({ type: 'ignore-frames-add', items: items });
+}
+
+figma.ui.onmessage = async function (m) {
+  try {
+    if (m.type === 'init') { var st = await loadState(); st.type = 'state'; st.sel = selInfo(); post(st); }
+    else if (m.type === 'save-state') await saveState(m);
+    else if (m.type === 'scan') await scan(m);
+    else if (m.type === 'cancel') cancelled = true;
+    else if (m.type === 'goto') await goto(m.id);
+    else if (m.type === 'apply') await apply(m);
+    else if (m.type === 'write-log') await writeLog(m);
+    else if (m.type === 'add-ignore-frame') await addIgnoreFrame();
+    else if (m.type === 'open-url') figma.openExternal(m.url);
+    else if (m.type === 'resize') {
+      var w = Math.max(340, Math.min(1000, Math.round(m.w))), h = Math.max(420, Math.min(1400, Math.round(m.h)));
+      figma.ui.resize(w, h);
+      if (m.save) { try { await figma.clientStorage.setAsync('rp-size', { w: w, h: h }); } catch (e) {} }
+    }
+  } catch (e) {
+    post({ type: 'toast', text: 'Ошибка: ' + String(e && e.message || e) });
+  }
+};
+</script>
+<script>document.getElementById('ui').src='ui.html';</script>
+</body></html>

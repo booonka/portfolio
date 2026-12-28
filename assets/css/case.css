@@ -1,0 +1,166 @@
+/* Страницы кейсов, игровая версия. */
+body.case {
+  background: #f8f0dc !important;
+  color: #2b1a0d;
+}
+body.case main {
+  background: #f8f0dc;
+}
+body.case .container {
+  color: #2b1a0d;
+  max-width: 1040px;
+}
+body.case .parchment,
+body.case section.parchment {
+  background: #fffaf0 !important;
+  background-image: none !important;
+  border: 2px solid #e3d2a8 !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  color: #2b1a0d;
+}
+body.case .page-meta,
+body.case [class*='meta'] {
+  color: #7a5a30 !important;
+}
+body.case .page-lead {
+  font:
+    clamp(18px, 1.6vw, 20px)/1.6 Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: #2b1a0d;
+}
+body.case .case-focus {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body.case .case-focus li {
+  background: #f3e4bd;
+  border: 1px solid #d9c18a;
+  color: #4b2a12;
+  padding: 5px 12px;
+  border-radius: 99px;
+  font:
+    14px Inter,
+    system-ui,
+    sans-serif;
+}
+body.case .case-toc {
+  color: #2b1a0d;
+}
+body.case .case-toc a {
+  color: #8c2f2f;
+}
+body.case .case-toc strong {
+  color: #4b2a12;
+}
+body.case .case-section {
+  color: #2b1a0d;
+}
+body.case .case-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font:
+    700 clamp(26px, 3vw, 34px)/1.15 Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: #4b2a12;
+  border: 0;
+  margin: 0 0 14px;
+}
+body.case .case-section p,
+body.case .case-section li {
+  font:
+    clamp(17px, 1.5vw, 19px)/1.6 Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: #2b1a0d;
+}
+body.case .case-section li::marker {
+  color: #8c2f2f;
+}
+body.case .face {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  image-rendering: auto;
+}
+/*toc*/
+body.case .case-section {
+  border-bottom: 0 !important;
+  padding: 0 20px;
+  margin: 0 0 44px;
+}
+body.case .case-layout {
+  margin-top: 36px;
+}
+@media (min-width: 1400px) {
+  body.case .case-layout {
+    display: block !important;
+  }
+  body.case .case-toc {
+    position: fixed;
+    top: 104px;
+    left: calc(50% + 536px);
+    width: 160px;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.25s,
+      visibility 0.25s;
+    z-index: 5;
+  }
+  body.case .case-toc.on {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  body.case .case-toc ol {
+    margin: 8px 0 0;
+    padding-left: 18px;
+  }
+  body.case .case-toc li {
+    margin: 0 0 6px;
+    font:
+      13.5px/1.35 Inter,
+      system-ui,
+      sans-serif;
+  }
+  body.case .case-toc a {
+    text-decoration: none;
+  }
+  body.case .case-toc a.cur {
+    font-weight: 700;
+    color: #4b2a12;
+  }
+}
+@media (max-width: 1399px) {
+  body.case .case-toc {
+    display: none;
+  }
+  body.case .case-layout {
+    display: block !important;
+  }
+}
+
+body.case .case-section h3 {
+  color: #4b2a12;
+}
+body.case .cfig figcaption {
+  color: #7a5a30;
+}

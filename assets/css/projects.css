@@ -1,0 +1,20 @@
+/* Сцена «Проекты»: только отличия от scene.css. */
+.cscene {
+  --bubble-left: 36%;
+  --bubble-width: 28%;
+  --tail-left: 46%;
+}
+.cbg {
+  --bg: url(../img/projects/scene.webp);
+}
+.clist a > span em {
+  display: block;
+  font: 400 13px/1.4 var(--f);
+  font-style: normal;
+  color: #e9d6bd;
+  margin-top: 4px;
+}
+.clist small {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}

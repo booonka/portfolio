@@ -1,0 +1,81 @@
+/* Сцена «Сайд-проекты»: только отличия от scene.css. */
+.cscene {
+  --bubble-left: 54%;
+  --bubble-width: 27%;
+  --tail-left: 10%;
+}
+.cbg {
+  --bg: url(../img/side-quests/scene.webp);
+}
+.cgaze {
+  position: absolute;
+  left: 30.7%;
+  bottom: 31.6%;
+  width: 32.4%;
+  aspect-ratio: 1/1;
+  background: url(../img/side-quests/gaze.webp) 0 0/300% 300% no-repeat;
+  pointer-events: none;
+}
+.ccard {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 20px;
+  align-items: center;
+  margin: 28px 0 0;
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  color: #fff3e0;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  transition:
+    transform 0.2s,
+    background 0.2s;
+  scroll-margin-top: 80px;
+}
+.ccard:hover,
+.ccard:focus-visible {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.12);
+}
+.ccard img {
+  display: block;
+  width: 120px;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.cc-t small {
+  display: block;
+  font: 600 12px/1 var(--f);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #ffb454;
+  margin-bottom: 8px;
+}
+.cc-t b {
+  display: block;
+  font: 700 22px/1.2 var(--f);
+  margin: 0 0 8px;
+}
+.cc-t span {
+  display: block;
+  font: 15px/1.55 var(--f);
+  color: #e9d6bd;
+  margin: 0 0 12px;
+}
+.cc-t em {
+  font: 600 15px/1 var(--f);
+  font-style: normal;
+  color: #ffb454;
+}
+@media (max-width: 560px) {
+  .ccard {
+    grid-template-columns: 1fr;
+  }
+  .ccard img {
+    width: 140px;
+  }
+}

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дашборд РОП — интерактивный прототип</title>
+<meta name="claude:search" content="Interactive prototype of a sales head dashboard for a call center: daily plan KPIs, live shift stats, sales funnel, operators who need help and a revenue-vs-plan chart. You can switch screen states, open operator cards, listen to a call transcript, assign a coaching review and handle an alert. Clean light B2B interface with navy numbers and soft panels; a portfolio case prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--panel:#fafafa;--line:#e5e5e5;--line2:#d0d0d0;--tx:#1a1a1a;--tx2:#6e6e6e;--tx3:#8e8e8e;--navy:#334074;--pri:#1e74b7;--pri6:#185f96;--pri7:#154c73;--sel:#d5e9f7;--b50:#f1f7ff;--ok:#2f6b2b;--okbg:#e2ffda;--wa:#8a5300;--wabg:#fff1c8;--wa5:#d48e00;--er:#b42323;--erbg:#ffe9e9;--er5:#d64545;--or:#b34700}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:Inter,system-ui,sans-serif;color:var(--tx);background:#eef0f3;font-size:14px;line-height:1.4}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="ds-sync">
+/* Токены Space и Motion из дизайн-системы (Figma · Core) */
+:root{--space-2:2px;--space-4:4px;--space-6:6px;--space-8:8px;--space-10:10px;--space-12:12px;--space-16:16px;--space-20:20px;--space-24:24px;--space-32:32px;--space-40:40px;--space-48:48px;--space-64:64px;--space-80:80px;
+--motion-instant:100ms;--motion-fast:150ms;--motion-base:200ms;--motion-drawer:280ms;--motion-slow:300ms;--motion-count:400ms;--motion-fill:600ms;
+--ease-standard:cubic-bezier(.2,0,0,1);--ease-enter:cubic-bezier(0,0,.2,1);--ease-exit:cubic-bezier(.4,0,1,1)}
+/* Сетка: 12 колонок, поля 32, зазор 16; сайдбар 80 */
+.main{padding:24px var(--space-32) var(--space-48);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-16);align-content:start}
+.main>*{grid-column:1/-1}
+.main .sec{margin-top:var(--space-24)}
+.main .two{margin-top:var(--space-24);gap:var(--space-16)}
+/* 1366 · ноутбук: «Смена сейчас» 2×2, воронка 5 колонок, команда 7 */
+@media (max-width:1440px){
+  .main .grid4.shiftg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .main .two{grid-template-columns:5fr 7fr}
+  .main .hdr{row-gap:var(--space-16)}
+}
+@media (max-width:1100px){.main .two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<style>
+</style>
+
+<style>
+.app{display:flex;background:var(--bg);width:100%;min-height:100vh;position:relative;overflow:hidden}
+.rail{width:80px;flex:none;border-right:1px solid var(--line);padding:12.0px 8.0px;display:flex;flex-direction:column;gap:6.0px}
+.rail span{width:48px;margin:0 auto;height:40px;border-radius:8px;display:grid;place-items:center;color:var(--tx2)}
+.rail span.on{background:#f2f2f2;color:var(--navy)}
+.main{flex:1;min-width:0;padding:20.0px 32.0px 48.0px}
+.hdr{display:flex;align-items:center;gap:20.0px;padding-bottom:16.0px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ttl{min-width:220px;flex:1}
+.ttl h2{margin:0;font-size:18px;font-weight:600}
+.ttl p{margin:2.0px 0 0;font-size:12px;color:var(--tx2)}
+.ttl p.bad{color:var(--er);font-weight:500}
+.seg{display:flex;gap:6.0px}
+.chip{display:inline-flex;align-items:center;gap:6.0px;height:32px;padding:0 12.0px;border-radius:6px;border:1px solid var(--line2);background:#fff;color:var(--tx);font-size:13px}
+.chip:hover{background:#f2f2f2;border-color:var(--tx3)}
+.chip[aria-pressed=true]{background:var(--sel);border-color:var(--pri);color:var(--navy)}
+.chip[aria-pressed=true]::before{content:"";width:10px;height:6px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg) translateY(-2px)}
+.stats{display:flex;gap:24.0px}
+.st .lab{display:inline-block;font-size:11px;font-weight:500;padding:1.0px 6.0px;border-radius:4px}
+.st p{margin:4px 0 0;font-size:11px;color:var(--tx2)}
+.st b{display:block;font-size:13px;font-weight:600;margin-top:2.0px}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-wa{background:var(--wabg);color:var(--wa)}.t-er{background:var(--erbg);color:var(--er)}.t-ne{background:#f2f2f2;color:#4a4a4a}.t-in{background:var(--sel);color:var(--pri7)}
+</style>
+<div class="app" id="app">
+  <nav class="rail" aria-label="Разделы">
+    <span class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+    <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 14c3 0 6 1.5 6 4"/></svg></span>
+    <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span>
+    <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span>
+    <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg></span>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<style>
+.banner{display:flex;gap:12.0px;align-items:flex-start;border-radius:8px;padding:12.0px 16.0px;margin-top:16.0px;border:1px solid}
+.banner .ic{flex:none;margin-top:1.0px}
+.banner h4{margin:0;font-size:14px;font-weight:600}
+.banner p{margin:4.0px 0 0;font-size:13px}
+.banner .acts{display:flex;gap:8.0px;margin-top:10.0px;flex-wrap:wrap}
+.b-wa{background:#fffaeb;border-color:#f0cf7a}.b-wa h4{color:var(--tx)}
+.b-er{background:var(--erbg);border-color:#f1b3b3;color:var(--er)}
+.b-ok{background:#f1fbec;border-color:#b9e3a8}.b-ok h4{color:var(--ok)}
+.b-in{background:var(--b50);border-color:#bcd6f0}
+.b-ne{background:var(--panel);border-color:var(--line)}
+.inl-err{display:flex;gap:8.0px;align-items:center;margin-top:10.0px;font-size:13px;color:var(--er);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6.0px;height:36px;padding:0 16.0px;border-radius:6px;font-size:14px;font-weight:500;border:1px solid transparent;transition:background .12s}
+.btn-p{background:var(--pri);color:#fff}.btn-p:hover{background:var(--pri6)}.btn-p:active{background:var(--pri7)}
+.btn-s{background:#fff;color:var(--pri7);border-color:var(--pri)}.btn-s:hover{background:var(--b50);border-color:var(--pri6)}
+.btn-g{background:transparent;color:var(--tx)}.btn-g:hover{background:#f2f2f2;color:var(--pri7)}
+.btn-e{background:#fff;color:var(--wa);border-color:var(--wa)}.btn-e:hover{background:var(--wabg)}
+.btn-d{background:var(--er5);color:#fff}.btn-d:hover{background:var(--er)}
+.btn[disabled]{background:#d0d0d0;color:#6e6e6e;border-color:transparent;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--pri7);font-weight:500;text-decoration:underline;text-underline-offset:2px}
+</style>
+
+<style>
+.sec{margin-top:32px}
+.sec>h3{margin:0;font-size:16px;font-weight:600}
+.sec>p.sub{margin:2.0px 0 12.0px;font-size:13px;color:var(--tx2)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16.0px}
+.card{background:var(--panel);border-radius:12px;padding:16.0px;position:relative}
+.kpi .l{font-size:12px;color:var(--navy)}
+.kpi .v{font-size:40px;font-weight:600;color:var(--navy);letter-spacing:-.5px;line-height:1.15;margin-top:6.0px;display:flex;align-items:center;gap:8.0px;white-space:nowrap}
+.kpi .row{display:flex;justify-content:flex-end;align-items:center;gap:8.0px;margin-top:4.0px;min-height:22px}
+.kpi .row small{font-size:11px;color:var(--tx2)}
+.bdg{display:inline-block;font-size:11px;font-weight:500;padding:2.0px 8.0px;border-radius:10px;white-space:nowrap}
+.prog{height:6px;border-radius:3px;background:#e5e5e5;margin-top:8.0px;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:3px}
+.kpi .u{font-size:11px;color:var(--tx2);margin-top:4.0px}
+.hint{display:flex;gap:6.0px;font-size:11.5px;color:var(--navy);margin-top:10.0px;padding-top:8.0px;border-top:1px solid var(--line)}
+.hint svg{flex:none;margin-top:1.0px}
+.statc{display:flex;align-items:center;gap:16.0px;padding:20.0px}
+.statc b{font-size:34px;font-weight:600;color:var(--navy);white-space:nowrap}
+.statc span{font-size:14px;color:var(--navy);line-height:1.3}
+.sk{background:linear-gradient(90deg,#eee 0%,#f6f6f6 50%,#eee 100%);background-size:200% 100%;animation:sh 1.2s infinite linear;border-radius:6px}
+@keyframes sh{to{background-position:-200% 0}}
+.blk-err{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6.0px;min-height:220px;color:var(--tx2)}
+.blk-err h4{margin:0;color:var(--tx);font-size:15px}
+.blk-err p{margin:0 0 8.0px;font-size:13px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6.0px;min-height:260px;color:var(--tx2);padding:0 24.0px}
+.empty h4{margin:0;color:var(--tx);font-size:15px}
+.empty p{margin:0;font-size:13px}
+</style>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16.0px;margin-top:32px}
+.two .card{padding:20.0px}
+.two h3{margin:0;font-size:16px;font-weight:600}.two .sub{margin:2.0px 0 16px;font-size:13px;color:var(--tx2)}
+.fun{display:flex;flex-direction:column;gap:10.0px}
+.fs{display:flex;align-items:center;justify-content:space-between;gap:12.0px;background:var(--b50);border:1.5px solid transparent;border-radius:10px;padding:10.0px 20px;text-align:left;color:inherit;transition:border-color .12s, box-shadow .12s}
+.fs:hover{border-color:#9cc4e8;box-shadow:0 1px 4px rgba(30,116,183,.12)}
+.fs .n{font-size:13px}.fs .m{font-size:12px;color:var(--tx2);margin-top:2.0px}
+.fs b{font-size:26px;font-weight:600;color:var(--navy)}
+.fs.prob{border-color:var(--or);background:#fff}
+.fs.prob .m{color:var(--or)}
+.fs .why{font-size:11.5px;color:var(--tx2);margin-top:6.0px;max-width:330px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;font-weight:500;color:var(--tx2);text-align:right;padding:6.0px 8.0px}
+th:first-child,td:first-child{text-align:left}
+td{padding:10px 8.0px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover{background:#eef5fc}
+tbody tr:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.fchip{display:inline-flex;align-items:center;gap:6.0px;height:28px;padding:0 6.0px 0 10.0px;border-radius:6px;background:var(--sel);border:1px solid var(--pri);color:var(--navy);font-size:12px;margin-bottom:10.0px}
+.fchip button{border:0;background:none;color:var(--navy);font-size:15px;line-height:1;padding:0 4.0px}
+.tact{display:flex;gap:8.0px;margin-top:16px;flex-wrap:wrap}
+.thint{display:flex;gap:6.0px;font-size:12px;color:var(--navy);background:#fff;border-radius:8px;padding:8.0px 10.0px;margin-top:12.0px}
+</style>
+
+<style>
+.chart .hd{display:flex;align-items:flex-start;gap:16.0px;flex-wrap:wrap}
+.chart .hd>div:first-child{flex:1}
+.chart h3{margin:0;font-size:16px;font-weight:600}.chart .sub{margin:2.0px 0 0;font-size:13px;color:var(--tx2)}
+.lg{display:flex;gap:16px;font-size:11px;color:var(--tx2);align-items:center}
+.lg i{display:inline-block;width:18px;height:0;border-top:2px solid var(--navy);margin-right:6px;vertical-align:middle}
+.lg i.d{border-top-style:dashed}.lg i.p{border-top:2px dashed #9a9a9a}
+#plot{width:100%;height:auto;display:block;margin-top:8.0px;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:6.0px 10.0px;font-size:11px;color:var(--tx2);white-space:nowrap}
+.tip b{display:block;color:var(--tx);font-size:12.5px}
+@media (max-width:1100px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.stats{width:100%}}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(26,26,26,.32);z-index:60;opacity:0;pointer-events:none;transition:opacity .18s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;z-index:61;transform:translateX(100%);transition:transform .22s ease;overflow-y:auto;padding:24.0px 32px 32.0px;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+.drawer.on{transform:none}
+.dx{position:absolute;top:18px;right:18px;width:32px;height:32px;border:0;background:none;border-radius:6px;font-size:20px;color:var(--tx2)}
+.dx:hover{background:#f2f2f2}
+.drawer h3{margin:0;font-size:20px;font-weight:600;padding-right:40.0px}
+.drawer .meta{font-size:12px;color:var(--tx2);margin-top:4.0px}
+.drawer h5{font-size:13px;font-weight:600;margin:24px 0 10.0px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10.0px;margin-top:16.0px}
+.mini .card{padding:12.0px}.mini b{font-size:20px;color:var(--navy);display:block}.mini b.bad{color:var(--er)}.mini span{font-size:11px;color:var(--tx2)}
+.calls{display:flex;flex-direction:column}
+.call{display:flex;align-items:center;gap:10.0px;padding:10.0px 8.0px;border-top:1px solid var(--line);font-size:13px}
+.call .tm{width:42px}.call .du{width:34px;font-size:11px;color:var(--tx2)}
+.call .sp{flex:1;display:flex;gap:6.0px;flex-wrap:wrap}
+.tagq{font-size:11px;border:1px solid var(--line2);border-radius:4px;padding:1.0px 6.0px}
+.dact{display:flex;gap:8.0px;margin-top:24px;flex-wrap:wrap}
+.player{background:var(--panel);border-radius:10px;padding:16px;margin-top:16.0px}
+.pctl{display:flex;gap:8.0px;align-items:center;flex-wrap:wrap}
+.pbar{height:6px;background:#e5e5e5;border-radius:3px;margin-top:12.0px;position:relative;cursor:pointer}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:var(--navy);border-radius:3px}
+.pbar s{position:absolute;top:-2px;height:10px;background:rgba(212,142,0,.45);border-radius:2px}
+.ptime{font-size:11px;color:var(--tx2);margin-top:6.0px}
+.tr{display:flex;gap:12.0px;padding:8.0px 10.0px;border-radius:8px;font-size:13px;transition:background .15s}
+.tr .ts{width:32px;flex:none;font-size:11px;color:var(--tx2);padding-top:2.0px}
+.tr .who{font-size:11px;color:var(--tx2)}
+.tr.obj{background:var(--wabg)}.tr.obj .who{color:var(--wa)}
+.tr.cur{box-shadow:inset 3px 0 0 var(--pri)}
+.aihint{display:flex;gap:8.0px;background:var(--b50);border-radius:8px;padding:10.0px 12.0px;font-size:12.5px;color:var(--navy);margin-top:12.0px}
+.fld{display:flex;flex-direction:column;gap:6.0px;margin-top:16px;font-size:12px;color:var(--tx2)}
+.fld select,.fld textarea{font:inherit;font-size:14px;color:var(--tx);border:1px solid var(--line2);border-radius:6px;padding:8.0px 10.0px;background:#fff}
+.fld textarea{min-height:84px;resize:vertical}
+.ferr{display:flex;gap:10.0px;background:var(--erbg);border:1px solid #f1b3b3;border-radius:8px;padding:10.0px 12.0px;margin-top:16px;font-size:13px;color:var(--er)}
+.ferr b{display:block}
+.reason{margin-top:10.0px;font-size:13px}
+.reason .bar{height:6px;background:#e5e5e5;border-radius:3px;margin:6px 0 4px;overflow:hidden}
+.reason .bar i{display:block;height:100%;background:var(--navy)}
+.reason small{font-size:11px;color:var(--tx2)}
+.processing{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8.0px;background:var(--panel);border-radius:10px;padding:40px 20.0px;margin-top:16.0px}
+.spin{width:28px;height:28px;border:3px solid var(--sel);border-top-color:var(--pri);border-radius:50%;animation:rot .9s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:70;pointer-events:none}
+.modal .box{pointer-events:auto;background:#fff;border-radius:12px;width:min(460px,92%);padding:24.0px;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.modal h3{margin:0;font-size:18px}.modal p{font-size:14px;color:var(--tx);margin:10.0px 0 0}.modal p.n{font-size:12.5px;color:var(--tx2)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1f2437;color:#fff;border-radius:10px;padding:12.0px 16.0px;display:flex;gap:16.0px;align-items:center;z-index:80;transition:all .2s;max-width:92%;font-size:13px}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast b{display:block;font-size:14px}.toast span{color:#c9cee0}
+.toast button{background:none;border:0;color:#8fc4ef;font-weight:600;white-space:nowrap}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Детали"></aside>
+<div class="modal" id="modal"></div>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const AI='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>';
+const WARN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d48e00" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>';
+const ERR='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b42323" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v.5"/></svg>';
+const OK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f6b2b" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>';
+const INFO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e74b7" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
+const TONE={ok:'t-ok',wa:'t-wa',er:'t-er',ne:'t-ne',in:'t-in'};
+
+const SCEN=[
+ ['normal','Обычный день','14:32. Главный вопрос РОПа — «успеваем ли мы план дня и кому помочь». Сверху статус месяца и дня, ниже — план, смена, воронка с проблемным этапом и операторы с худшей конверсией. Всё кликабельно.'],
+ ['loading','Первая загрузка','Скелетоны повторяют сетку экрана, чтобы при появлении данных ничего не прыгало. Шапка и период доступны сразу. Через 10 с без данных — экран ошибки.'],
+ ['error','Не загрузился','Сервер аналитики недоступен целиком. Показываем причину человеческим языком, «Повторить» и время последней удачной загрузки. Автоповтор каждые 30 с.'],
+ ['partial','Часть блоков не загрузилась','Ошибка одного источника не ломает экран: падает только его блок, у блока — своя ошибка и «Повторить».'],
+ ['offline','Нет связи','Связь пропала: не прячем цифры, а честно показываем возраст данных. После 5 минут — баннер и красная метка времени.'],
+ ['start','Начало смены','09:05. Статус дня не оцениваем первые 30 минут — «отстаём» было бы ложной тревогой. Вместо нуля — «—» и объяснение, когда появятся данные.'],
+ ['done','План выполнен','17:40, план закрыт. Не прячем экран в «всё хорошо»: показываем перевыполнение и остаток дня, тревоги продолжают работать.'],
+ ['noplan','План не задан','Праздник или план забыли завести. Без плана нельзя считать «отстаём / успеваем» — показываем факт без оценок и подсказываем, кто заведёт план.'],
+ ['closed','Смена завершена','После 21:00 прогноз превращается в факт, оперативные блоки — в итоги. Тревоги про «нет звонков» отключаются.']
+];
+const NOTES={
+ week:['Период: неделя','Неделя — итоги и тренд. «Смена сейчас» скрываем: блок имеет смысл только сегодня. Сравнение — с прошлой неделей.'],
+ month:['Период: месяц','Месяц — стратегия: идём ли в план 1,5 млрд. График выручки поднимается наверх — это главный ответ периода.'],
+ periodLoad:['Переключение периода','Скелетоны только в блоках, шапка и выбранный период сразу активны.'],
+ op:['Карточка оператора','Панель отвечает на 3 вопроса: насколько всё плохо, где именно теряет и что послушать. Дашборд остаётся под панелью — РОП не теряет контекст.'],
+ player:['Прослушивание разговора','Расшифровка синхронизирована со звуком. AI отмечает момент возражения и что оператор пропустил по скрипту.'],
+ proc:['Запись ещё не готова','Звонок только что закончился. Не показываем битый плеер — объясняем и обновим сами.'],
+ review:['Назначить разбор','Минимум полей: когда и что отрабатывать. Разговор и фрагмент подставляются сами.'],
+ reviewErr:['Не удалось назначить','Ошибка внутри формы, введённые данные не теряются, кнопка меняется на «Повторить».'],
+ reviewOk:['Разбор назначен','Тост с отменой 10 с. В таблице у оператора — статус «разбор завтра»: видно, что по нему уже работают.'],
+ stage:['Причины потерь на этапе','Отвечаем «почему теряем»: причины из AI-разметки разговоров и разрез по операторам. Кнопка ведёт прямо в записи с нужным возражением.'],
+ stageEmpty:['На этапе нет сделок','Этап пустой — не рисуем пустые графики причин.'],
+ filter:['Фильтр из тревоги','Таблица фильтруется по тревоге и показывает причину простоя. Отсюда — написать в чат или забрать очередь.'],
+ confirm:['Подтверждение','Действие влияет на других операторов — спрашиваем и показываем последствия цифрами.'],
+ redist:['Очередь перераспределена','Тревога закрылась, потому что причина устранена. Тост даёт отменить.'],
+ redistErr:['Не удалось перераспределить','Тревогу оставляем, сообщаем об ошибке, таблицу не меняем.'],
+ snooze:['Тревога скрыта на час','Скрытая тревога вернётся через час, если причина не ушла. Тост даёт вернуть сразу.']
+};
+
+const S={scen:'normal',period:'today',periodLoading:false,alert:'on',filter:false,reviewed:{},fail:false,fixed:{},redistErr:false,loadingTimer:null};
+
+const TEAM=[
+ {n:'Азиз Каримов',c:14,cv:'4,8%',r:'0,7',s:['ниже нормы','er'],idle:['пауза 24 мин','wa'],idleF:true},
+ {n:'Дилноза Юсупова',c:18,cv:'6,1%',r:'0,9',s:['ниже нормы','er'],idle:['перерыв 31 мин','ne'],idleF:true},
+ {n:'Тимур Ли',c:21,cv:'9,5%',r:'1,4',s:['внимание','wa'],idle:['не в сети 26 мин','er'],idleF:true},
+ {n:'Камола Рахимова',c:19,cv:'15,8%',r:'2,2',s:['в норме','ok']},
+ {n:'Шахзод Алиев',c:22,cv:'18,2%',r:'2,9',s:['в норме','ok']}
+];
+
+function data(){
+ const sc=S.scen,p=S.period;
+ let d={
+  title:'Продажи · четверг, 11 декабря',upd:'Данные обновлены 2 мин назад · вся команда · смена 09:00–21:00',updBad:false,
+  month:['Месяц: идём в темпе','ok','План 1,5 млрд сум · прошло 35% месяца','532,5 млн сум · 36% плана'],
+  day:['День: отстаём','wa','План 50 млн сум · прошло 60% смены','32,5 млн сум · 65% плана'],
+  banners:[],opAlert:true,
+  planT:'План дня',planS:'Все показатели — относительно плана дня 50 млн сум',
+  kpi:[
+   {l:'Выручка сегодня',v:'32,5 млн',b:['65% плана','wa'],prog:[65,'#d48e00'],u:'из 50 млн · осталось 17,5 млн',h:'Нужно ещё 24 сделки при среднем чеке 722 тыс.'},
+   {l:'Прогноз на конец дня',v:'41,2 млн',ai:1,bn:'к плану дня',b:['−8,8 млн','er'],h:'В текущем темпе закроем ещё ~12 сделок — до плана не хватит 12'},
+   {l:'Закрыто сделок',v:'45',bn:'к среднему за 4 четверга',b:['−18%','er'],h:'Последняя продажа — 15 мин назад'},
+   {l:'Конверсия лид → сделка',v:'14,2%',bn:'к вчера',b:['−2,1 п.п.','er'],h:'Слабее всего переход «Презентация → Дожим»: 51%'}],
+  shift:[['412','звонков: 196 вх. / 216 исх.'],['23/45','операторов на линии'],['3:23','мин — среднее время разговора'],['15','мин с последней продажи']],
+  showShift:true,funT:'Воронка за сегодня',teamT:'Кому нужна помощь',teamS:'Операторы с худшей конверсией за сегодня',
+  fun:[['Входящие лиды','100%',318],['Контакт','68% от пред. · 68% от лидов',216],['Презентация','62% от пред. · 42% от лидов',134],['Дожим','51% от пред. · 21% от лидов',68,1],['Закрыто','66% от пред. · 14,2% от лидов',45]],
+  funEmpty:null,teamEmpty:null,chartTop:false
+ };
+ if(sc==='offline'){d.upd='Нет связи · данные на 14:32 (18 мин назад)';d.updBad=true;d.banners.push(['er','Нет связи с сервером — данные на 14:32','Цифры могут быть неактуальны. Обновим автоматически, как только связь восстановится.']);}
+ if(sc==='start'){Object.assign(d,{title:'Продажи · четверг, 11 декабря',upd:'Обновлено только что · смена началась в 09:00',day:['День: смена только началась','ne','План 50 млн сум · прошло 1% смены','0 сум · 0% плана'],opAlert:false,
+  kpi:[{l:'Выручка сегодня',v:'0 сум',b:['0% плана','ne'],prog:[0,'#d48e00'],u:'из 50 млн · осталось 50 млн',h:'Первая продажа ещё впереди'},
+   {l:'Прогноз на конец дня',v:'—',bn:'',b:['нет данных','ne'],h:'Прогноз появится после первых 10 сделок'},
+   {l:'Закрыто сделок',v:'0',bn:'',b:null,h:'В это время в среднем 1–2 сделки'},
+   {l:'Конверсия лид → сделка',v:'—',bn:'',b:['мало данных','ne'],h:'Считаем после 30 лидов, сейчас 6'}],
+  shift:[['12','звонков: 5 вх. / 7 исх.'],['8/45','операторов на линии'],['2:10','мин — среднее время разговора'],['—','продаж сегодня ещё не было']],
+  funEmpty:['Воронка пока пустая','6 лидов в работе — этапы появятся, когда лиды дойдут до презентации'],
+  teamEmpty:['Рано оценивать операторов','Рейтинг появится через 30 минут после начала смены']});}
+ if(sc==='done'){d.upd='Данные обновлены 1 мин назад · вся команда · смена 09:00–21:00';d.day=['День: план выполнен','ok','План 50 млн сум · прошло 87% смены','52,4 млн сум · 105% плана'];
+  d.banners.push(['ok','План дня выполнен в 17:40','Сверх плана 2,4 млн сум. До конца смены 3 ч 20 мин.']);
+  d.kpi[0]={l:'Выручка сегодня',v:'52,4 млн',b:['105% плана','ok'],prog:[100,'#2fa56b'],u:'из 50 млн · план выполнен',h:'Сверх плана 2,4 млн — 3 сделки'};
+  d.kpi[1]={l:'Прогноз на конец дня',v:'61 млн',ai:1,bn:'к плану дня',b:['+11 млн','ok'],h:'В текущем темпе закроем день на 122% плана'};
+  d.kpi[2]={l:'Закрыто сделок',v:'73',bn:'к среднему за 4 четверга',b:['+33%','ok'],h:'Лучший четверг за 2 месяца'};}
+ if(sc==='noplan'){d.day=['День: план не задан','ne','Оценка выполнения недоступна','32,5 млн сум'];
+  d.banners.push(['in','План на 11 декабря не задан','Показываем фактические цифры без сравнения с планом. Завести план может администратор продаж.']);
+  d.planT='Показатели дня';d.planS='План на день не задан — показываем факт без оценки';
+  d.kpi[0]={l:'Выручка сегодня',v:'32,5 млн',bn:'к прошлому четвергу',b:['−4%','er'],h:'Средний чек 722 тыс.'};
+  d.kpi[1]={l:'Прогноз на конец дня',v:'41,2 млн',ai:1,bn:'',b:['без плана','ne'],h:'Прогноз есть, но сравнить его не с чем'};}
+ if(sc==='closed'){Object.assign(d,{upd:'Смена завершена в 21:00 · итоги дня',opAlert:false,day:['День: план не выполнен','er','План 50 млн сум · смена завершена','43,9 млн сум · 88% плана']});
+  d.banners.push(['ne','Смена завершена','Итоги дня отправлены на почту руководителю в 21:15. Завтра смена с 09:00.']);
+  d.kpi[0]={l:'Выручка за день',v:'43,9 млн',b:['88% плана','wa'],prog:[88,'#d48e00'],u:'из 50 млн · не хватило 6,1 млн',h:'Не хватило 9 сделок'};
+  d.kpi[1]={l:'Итог дня к плану',v:'−6,1 млн',bn:'',b:['−12%','er'],h:'Прогноз в 14:00 был 41,2 млн — точность 94%'};
+  d.kpi[2]={l:'Закрыто сделок',v:'61',bn:'к среднему за 4 четверга',b:['−11%','er'],h:'Последняя продажа — в 20:52'};
+  d.shift=[['688','звонков: 301 вх. / 387 исх.'],['0/45','операторов на линии — смена завершена'],['3:23','мин — среднее время разговора'],['20:52','время последней продажи']];}
+ if(p==='week'){Object.assign(d,{title:'Продажи · неделя 8–14 декабря',upd:'Пн–Чт прошли, Пт–Вс впереди · вся команда',showShift:false,planT:'План недели',planS:'Все показатели — относительно плана недели 350 млн сум',funT:'Воронка за неделю',teamS:'Операторы с худшей конверсией за неделю',
+  kpi:[{l:'Выручка за неделю',v:'198 млн',b:['57% плана','wa'],prog:[57,'#d48e00'],u:'из 350 млн · осталось 152 млн',h:'Нужно 152 млн за 3 оставшихся дня — выше среднего темпа на 18%'},
+   {l:'Прогноз на конец недели',v:'331 млн',ai:1,bn:'к плану недели 350 млн',b:['−19 млн','er'],h:'В текущем темпе не хватит ~19 млн — 26 сделок за 3 дня'},
+   {l:'Закрыто сделок',v:'268',bn:'к прошлой неделе',b:['+4%','ok'],h:'Лучший день — понедельник: 82 сделки'},
+   {l:'Конверсия лид → сделка',v:'15,1%',bn:'к прошлой неделе',b:['−0,9 п.п.','er'],h:'Падение со среды — совпало с запуском нового скрипта'}],
+  fun:[['Входящие лиды','100%',1774],['Контакт','70% от пред. · 70% от лидов',1242],['Презентация','63% от пред. · 44% от лидов',782],['Дожим','55% от пред. · 24% от лидов',430,1],['Закрыто','62% от пред. · 15,1% от лидов',268]]});}
+ if(p==='month'){Object.assign(d,{title:'Продажи · декабрь',upd:'Прошло 11 из 31 дня · вся команда',showShift:false,chartTop:true,planT:'План месяца',planS:'Все показатели — относительно плана 1,5 млрд сум',funT:'Воронка за месяц',teamS:'Операторы с худшей конверсией за месяц',
+  kpi:[{l:'Выручка за месяц',v:'532,5 млн',b:['36% плана','ok'],prog:[36,'#2fa56b'],u:'из 1,5 млрд · прошло 35% месяца',h:'Чтобы выйти на план, нужно 48,4 млн в день — сейчас в среднем 48,4'},
+   {l:'Прогноз на конец месяца',v:'1,52 млрд',ai:1,bn:'к плану месяца',b:['+1%','ok'],h:'Если темп последних 7 дней сохранится — перевыполним на 1%'},
+   {l:'Закрыто сделок',v:'737',bn:'к ноябрю на ту же дату',b:['+2%','ok'],h:'Средний чек вырос до 722 тыс. (+6%)'},
+   {l:'Конверсия лид → сделка',v:'15,4%',bn:'к ноябрю',b:['±0 п.п.','ne'],h:'Стабильно; просадка недели — локальная'}],
+  fun:[['Входящие лиды','100%',4786],['Контакт','69% от пред. · 69% от лидов',3302],['Презентация','64% от пред. · 44% от лидов',2113],['Дожим','58% от пред. · 26% от лидов',1226,1],['Закрыто','60% от пред. · 15,4% от лидов',737]]});}
+ if(S.alert!=='on') d.opAlert=false;
+ return d;
+}
+
+const esc=s=>String(s);
+function bdg(b){return b?`<span class="bdg ${TONE[b[1]]}">${b[0]}</span>`:'';}
+function sk(h,w='100%'){return `<div class="sk" style="height:${h}px;width:${w}"></div>`;}
+
+function header(d){
+ const pb=(k)=>`<button class="chip" data-period="${k[0]}" aria-pressed="${S.period===k[0]}">${k[1]}</button>`;
+ const st=(s)=>`<div class="st"><span class="lab ${TONE[s[1]]}">${s[0]}</span><p>${s[2]}</p><b>${s[3]}</b></div>`;
+ const err=S.scen==='error';
+ return `<header class="hdr">
+  <div class="ttl"><h2>${d.title}</h2><p class="${d.updBad||err?'bad':''}">${err?'Не удалось обновить · последние данные были в 14:32':d.upd}</p></div>
+  <div class="seg" role="group" aria-label="Период">${[['today','Сегодня'],['week','Неделя'],['month','Месяц']].map(pb).join('')}</div>
+  <div class="stats">${S.scen==='loading'?sk(40,'180px')+sk(40,'180px'):err?'':st(d.month)+st(d.day)}</div>
+ </header>`;
+}
+
+function banners(d){
+ let h='';
+ if(d.opAlert&&!['loading','error'].includes(S.scen)){
+  h+=`<div class="banner b-wa" role="alert"><span class="ic">${WARN}</span><div style="flex:1"><h4>3 оператора без звонков больше 20 минут</h4><p>Каримов, Юсупова и Ли не на линии с 14:10. Проверьте статус или перераспределите очередь.</p>
+  ${S.redistErr?`<div class="inl-err">${ERR}<span>Не удалось перераспределить очередь · Сервис очереди не отвечает.</span><button class="link" data-act="redist-retry">Повторить</button></div>`:''}
+  <div class="acts">${S.filter?'':'<button class="btn btn-s" data-act="filter">Показать операторов</button>'}<button class="btn btn-g" data-act="snooze">Скрыть на час</button></div></div></div>`;
+ }
+ const ic={er:ERR,ok:OK,in:INFO,ne:INFO,wa:WARN};
+ for(const b of d.banners) h+=`<div class="banner b-${b[0]}"><span class="ic">${ic[b[0]]}</span><div><h4>${b[1]}</h4><p>${b[2]}</p></div></div>`;
+ return h;
+}
+
+function kpiCard(k,i){
+ if(S.scen==='loading'||S.periodLoading) return `<div class="card kpi">${sk(12,'60%')}<div style="height:12px"></div>${sk(44,'80%')}<div style="height:14px"></div>${sk(10)}<div style="height:10px"></div>${sk(10,'70%')}</div>`;
+ if(S.scen==='partial'&&i===3&&!S.fixed.kpi) return `<div class="card kpi"><div class="l">${k.l}</div><div class="v">—</div><div class="inl-err" style="font-weight:400">Не удалось загрузить · <button class="link" data-retry="kpi">Повторить</button></div></div>`;
+ return `<div class="card kpi"><div class="l">${k.l}</div><div class="v">${k.v}${k.ai?`<span style="color:var(--navy)" title="Прогноз AI">${AI}</span>`:''}</div>
+ ${k.prog?`<div class="row">${bdg(k.b)}</div><div class="prog"><i style="width:${k.prog[0]}%;background:${k.prog[1]}"></i></div><div class="u">${k.u}</div>`:`<div class="row"><small>${k.bn||''}</small>${bdg(k.b)}</div>`}
+ <div class="hint">${AI}<span>${k.h}</span></div></div>`;
+}
+
+function funnel(d){
+ const id='fun';
+ if(S.scen==='loading'||S.periodLoading) return `<div class="card"><h3>${d.funT}</h3><p class="sub">% от предыдущего этапа · % от всех лидов</p><div class="fun">${[100,88,76,64,52].map(w=>sk(56,w+'%')).join('')}</div></div>`;
+ if(S.scen==='partial'&&!S.fixed.fun) return `<div class="card"><h3>${d.funT}</h3><div class="blk-err">${ERR}<h4>Воронка не загрузилась</h4><p>CRM не ответила за 10 секунд</p><button class="btn btn-s" data-retry="fun">Повторить</button></div></div>`;
+ if(d.funEmpty) return `<div class="card"><h3>${d.funT}</h3><div class="empty"><h4>${d.funEmpty[0]}</h4><p>${d.funEmpty[1]}</p></div></div>`;
+ const w=[100,88,76,64,52];
+ return `<div class="card"><h3>${d.funT}</h3><p class="sub">% от предыдущего этапа · % от всех лидов · нажмите на этап</p><div class="fun">
+ ${d.fun.map((f,i)=>`<button class="fs ${f[3]?'prob':''}" style="width:${f[3]?Math.max(w[i],78):w[i]}%" data-stage="${i}"><div><div class="n">${f[0]}</div><div class="m">${f[1]}${f[3]?' ⚠':''}</div>${f[3]&&S.period==='today'?'<div class="why">Самая большая потеря — переход «Презентация → Дожим» (теряем 49%). Послушайте записи Каримова и Юсуповой (конверсия &lt;12%) и дайте скрипт по возражению «дорого».</div>':''}</div><b>${f[2].toLocaleString('ru-RU')}</b></button>`).join('')}
+ </div></div>`;
+}
+
+function team(d){
+ if(S.scen==='loading'||S.periodLoading) return `<div class="card"><h3>${d.teamT}</h3><p class="sub">${d.teamS}</p>${[1,2,3,4,5,6].map(()=>sk(28)+'<div style="height:10px"></div>').join('')}</div>`;
+ if(d.teamEmpty) return `<div class="card"><h3>${d.teamT}</h3><div class="empty"><h4>${d.teamEmpty[0]}</h4><p>${d.teamEmpty[1]}</p></div></div>`;
+ const f=S.filter&&S.period==='today';
+ const rows=(f?TEAM.filter(t=>t.idleF):TEAM).map((t,i)=>{
+  const st=S.reviewed[t.n]?['разбор завтра','in']:(f?t.idle:t.s);
+  return `<tr tabindex="0" data-op="${t.n}"><td>${t.n}</td><td>${t.c}</td><td>${t.cv}</td><td>${t.r}</td><td>${bdg(st)}</td></tr>`;}).join('');
+ return `<div class="card"><h3>${f?'Без звонков больше 20 минут':d.teamT}</h3><p class="sub">${f?'3 оператора · фильтр из тревоги':d.teamS+' · нажмите на строку'}</p>
+ ${f?'<span class="fchip">Без звонков &gt; 20 мин <button data-act="unfilter" aria-label="Сбросить фильтр">×</button></span>':''}
+ <table><thead><tr><th>Оператор</th><th>Звонки</th><th>Конверсия</th><th>Выручка, млн</th><th>Статус</th></tr></thead><tbody>${rows}</tbody></table>
+ <div class="thint">${AI}<span>${f?'В очереди 12 лидов этих операторов ждут дольше 10 минут':'Каримов и Юсупова — конверсия ниже 12%. Послушайте 2–3 их разговора и дайте скрипт по возражению «дорого».'}</span></div>
+ <div class="tact">${f?'<button class="btn btn-p" data-act="confirm">Перераспределить очередь</button><button class="btn btn-g" data-act="chat">Написать в чат</button>':'<button class="btn btn-s" data-act="all">Все 45 операторов</button><button class="btn btn-g" data-act="records">Записи разговоров</button>'}</div></div>`;
+}
+
+function chart(d){
+ const per=S.period;
+ const head=`<div class="hd"><div><h3>Выручка нарастающим итогом vs план</h3><p class="sub">Декабрь, млн сум · прогноз по среднему темпу последних 7 дней · наведите на график</p></div><div class="lg"><span><i></i>Факт</span><span><i class="d"></i>Прогноз</span><span><i class="p"></i>План</span></div></div>`;
+ if(S.scen==='loading'||S.periodLoading) return `<div class="card chart sec" style="padding:20px">${head}${sk(260)}</div>`;
+ if(S.scen==='partial'&&!S.fixed.chart) return `<div class="card chart sec" style="padding:20px">${head}<div class="blk-err">${ERR}<h4>График не загрузился</h4><p>Нет ответа от сервиса отчётов</p><button class="btn btn-s" data-retry="chart">Повторить</button></div></div>`;
+ return `<div class="card chart sec" style="padding:20px;position:relative">${head}<svg id="plot" viewBox="0 0 1000 280" role="img" aria-label="График выручки: факт 532,5 млн на 11 декабря, план 1500, прогноз 1520"></svg></div>`;
+}
+
+function render(){
+ const d=data(),m=$('#main');
+ if(S.scen==='error'){
+  m.innerHTML=header(d)+`<div class="card" style="margin-top:24px"><div class="blk-err" style="min-height:420px">${ERR}<h4 style="font-size:18px">Не удалось загрузить дашборд</h4><p style="max-width:460px">Сервер аналитики не отвечает. Пробуем снова каждые 30 секунд. Если ошибка повторяется — напишите в поддержку, код ошибки 503-AN.</p><button class="btn btn-p" data-act="reload">Повторить</button></div></div>`;
+  return;
+ }
+ const plan=`<section class="sec"><h3>${d.planT}</h3><p class="sub">${d.planS}</p><div class="grid4">${d.kpi.map(kpiCard).join('')}</div></section>`;
+ const shift=d.showShift?`<section class="sec"><h3>Смена сейчас</h3><p class="sub">${S.scen==='closed'?'Итоги смены 09:00–21:00':'Фактические данные с 09:00'}</p><div class="grid4 shiftg">${d.shift.map(s=>S.scen==='loading'?`<div class="card statc">${sk(40)}</div>`:`<div class="card statc"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div></section>`:'';
+ const two=`<div class="two">${funnel(d)}${team(d)}</div>`;
+ m.innerHTML=header(d)+banners(d)+(d.chartTop?chart(d):'')+plan+shift+two+(d.chartTop?'':chart(d));
+ drawChart();
+}
+
+/* chart */
+function drawChart(){
+ const svg=$('#plot'); if(!svg) return;
+ const W=1000,H=280,L=44,R=90,T=14,B=30,X=dd=>L+(dd-1)/(30)*(W-L-R),Y=v=>T+(1-v/1600)*(H-T-B);
+ const fact=[0];let acc=0;const daily=[44,51,47,49,52,46,50,48,53,46.5,46];for(let i=0;i<11;i++){acc+=daily[i];fact.push(+acc.toFixed(1));}fact[11]=532.5;
+ const per=(1520-532.5)/20;
+ let g='';
+ for(const v of [0,500,1000,1500]) g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e5e5"/><text x="${L-8}" y="${Y(v)+4}" font-size="11" fill="#8e8e8e" text-anchor="end">${v}</text>`;
+ for(const dd of [1,5,10,15,20,25,31]) g+=`<text x="${X(dd)}" y="${H-8}" font-size="11" fill="#8e8e8e" text-anchor="middle">${dd}</text>`;
+ const fp=fact.slice(1).map((v,i)=>`${X(i+1)},${Y(v)}`).join(' ');
+ g+=`<polygon points="${X(1)},${Y(0)} ${fp} ${X(11)},${Y(0)}" fill="#d5e9f7" opacity=".6"/>`;
+ g+=`<line x1="${X(1)}" y1="${Y(1500/31)}" x2="${X(31)}" y2="${Y(1500)}" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="6 5"/>`;
+ g+=`<line x1="${X(11)}" y1="${Y(532.5)}" x2="${X(31)}" y2="${Y(1520)}" stroke="#334074" stroke-width="2" stroke-dasharray="6 4"/>`;
+ g+=`<polyline points="${fp}" fill="none" stroke="#334074" stroke-width="2.5"/>`;
+ g+=`<line x1="${X(11)}" x2="${X(11)}" y1="${T}" y2="${H-B}" stroke="#b5b5b5"/><circle cx="${X(11)}" cy="${Y(532.5)}" r="5" fill="#334074" stroke="#fff" stroke-width="2"/>`;
+ g+=`<text x="${W-R+6}" y="${Y(1500)-6}" font-size="11" fill="#6e6e6e">План 1 500</text><text x="${W-R+6}" y="${Y(1520)+14}" font-size="11" fill="#334074">Прогноз ~1 520</text>`;
+ g+=`<line id="hl" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#1e74b7" stroke-dasharray="3 3" visibility="hidden"/><circle id="hp" r="4" fill="#1e74b7" visibility="hidden"/>`;
+ svg.innerHTML=g;
+ const tip=$('#tip');
+ const show=(dd)=>{
+  const isF=dd<=11, val=isF?fact[dd]:532.5+per*(dd-11), plan=1500/31*dd;
+  const r=svg.getBoundingClientRect(), sx=r.width/W;
+  $('#hl').setAttribute('x1',X(dd));$('#hl').setAttribute('x2',X(dd));$('#hl').setAttribute('visibility','visible');
+  $('#hp').setAttribute('cx',X(dd));$('#hp').setAttribute('cy',Y(val));$('#hp').setAttribute('visibility','visible');
+  tip.hidden=false;tip.innerHTML=`${dd} декабря${dd===11?' · сегодня':''}<b>${isF?'Факт':'Прогноз'} ${val.toFixed(1).replace('.',',')} млн</b>План на дату ${Math.round(plan)} млн`;
+  let x=r.left+X(dd)*sx+12+window.scrollX, y=r.top+Y(val)*sx-50+window.scrollY;
+  if(x+180>window.innerWidth+window.scrollX) x-=200;
+  tip.style.left=x+'px';tip.style.top=y+'px';tip.style.position='absolute';
+ };
+ svg.onmousemove=e=>{const r=svg.getBoundingClientRect();const px=(e.clientX-r.left)/(r.width/W);const dd=Math.min(31,Math.max(1,Math.round((px-L)/(W-L-R)*30+1)));show(dd);};
+ svg.onmouseleave=()=>{tip.hidden=true;$('#hl').setAttribute('visibility','hidden');$('#hp').setAttribute('visibility','hidden');};
+ show(11);setTimeout(()=>{if(!svg.matches(':hover')){tip.hidden=true;$('#hl').setAttribute('visibility','hidden');$('#hp').setAttribute('visibility','hidden');}},10);
+}
+
+/* note, toast, drawer, modal */
+function note(){}
+function scenNote(){const s=SCEN.find(s=>s[0]===S.scen);if(S.period!=='today'&&!['loading','error'].includes(S.scen))note(...NOTES[S.period]);else note(s[1],s[2]);}
+let toastT=null;
+function toast(title,sub,actLabel,onAct,secs){
+ clearInterval(toastT);const el=$('#toast');let left=secs||0;
+ const draw=()=>{el.innerHTML=`<div><b>${title}</b><span>${sub}</span></div>${actLabel?`<button id="tAct">${actLabel}${secs?` (${left} с)`:''}</button>`:''}`;if(actLabel)$('#tAct').onclick=()=>{hideToast();onAct&&onAct();};};
+ draw();el.classList.add('on');
+ toastT=setInterval(()=>{left--; if(secs&&left>0) draw(); if(left<=0) hideToast();},1000); if(!secs){left=5;}
+}
+function hideToast(){clearInterval(toastT);$('#toast').classList.remove('on');}
+function openDrawer(html){$('#drawer').innerHTML=`<button class="dx" data-act="close" aria-label="Закрыть">×</button>`+html;$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').scrollTop=0;}
+function closeDrawer(){stopPlay();$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');scenNote();}
+function openModal(html){$('#modal').innerHTML=`<div class="box" role="alertdialog" aria-modal="true">${html}</div>`;$('#scrim').classList.add('on');}
+function closeModal(){$('#modal').innerHTML='';if(!$('#drawer').classList.contains('on'))$('#scrim').classList.remove('on');}
+
+/* operator card */
+const CALLS=[['15:10','2:41','перезвонить','wa',null,1],['14:02','3:15','отказ','er','«дорого»'],['13:31','4:40','отказ','er','«дорого»'],['12:47','2:05','перезвонить','wa',null],['11:20','6:12','продажа','ok',null]];
+function opCard(name){
+ note(...NOTES.op);
+ const t=TEAM.find(x=>x.n===name);const k=name==='Азиз Каримов';
+ const leads=k?29:t.c*2, c1=k?19:Math.round(leads*.68), c2=k?11:Math.round(c1*.62), c3=k?3:Math.round(c2*.55), c4=k?1:Math.max(1,Math.round(c3*.6));
+ const st=(n,m,v,w,pr,why)=>`<div class="fs ${pr?'prob':''}" style="width:${w}%;cursor:default"><div><div class="n">${n}</div><div class="m">${m}${pr?' ⚠':''}</div>${why?`<div class="why">${why}</div>`:''}</div><b>${v}</b></div>`;
+ openDrawer(`<h3>${name}</h3><div class="meta">Оператор · на линии с 09:02${t.idleF?' · сейчас без звонков '+t.idle[0].match(/\d+/)[0]+' мин':''}</div>
+ <div style="display:flex;gap:6px;margin-top:10px">${bdg(S.reviewed[name]?['разбор завтра','in']:t.s)}${t.idleF?bdg(['без звонков '+t.idle[0].match(/\d+ мин/)[0],'wa']):''}</div>
+ <div class="mini"><div class="card"><b class="${t.s[1]==='er'?'bad':''}">${t.cv}</b><span>конверсия · среднее по отделу 14,2%</span></div><div class="card"><b>${t.c}</b><span>звонков · среднее 18</span></div><div class="card"><b>${t.r} млн</b><span>выручка за сегодня</span></div></div>
+ <h5>Где теряет клиентов</h5><div class="fun">
+ ${st('Лиды','100%',leads,100)}${st('Контакт',Math.round(c1/leads*100)+'% от пред.',c1,88)}${st('Презентация',Math.round(c2/c1*100)+'% от пред.',c2,76)}
+ ${st('Дожим',Math.round(c3/c2*100)+'% от пред. · у отдела 51%',c3,70,t.s[1]!=='ok',k?'8 из 11 презентаций потеряны на возражении «дорого»':'')}${st('Закрыто',Math.round(c4/c3*100)+'% от пред.',c4,52)}</div>
+ <h5>Разговоры сегодня</h5><div class="calls">${CALLS.map((c,i)=>`<div class="call"><span class="tm">${c[0]}</span><span class="du">${c[1]}</span><span class="sp">${bdg([c[2],c[3]])}${c[4]?`<span class="tagq">${c[4]}</span>`:''}${c[5]?'<span class="tagq" style="border-color:#bcd6f0;color:#154c73">обрабатывается</span>':''}</span><button class="link" data-call="${i}" data-name="${name}">Слушать</button></div>`).join('')}</div>
+ <div class="dact"><button class="btn btn-p" data-review="${name}">Назначить разбор</button><button class="btn btn-s" data-act="chat">Написать в чат</button></div>`);
+}
+
+/* player */
+const TR=[[31,'Оператор','Курс на месяц стоит 890 000 сум, это две упаковки.'],[42,'Клиент · возражение «дорого»','Ой, это дорого. Я думала, будет дешевле.',1],[48,'Оператор','Понимаю. Тогда, может, в другой раз?'],[55,'Клиент','Да, наверное, подумаю.']];
+let P={cur:48,dur:195,on:false,rate:1,t:null,name:''};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function player(idx,name){
+ const c=CALLS[idx];P.name=name;stopPlay();
+ if(c[5]){note(...NOTES.proc);openDrawer(`<button class="link" data-op-back="${name}">← Все разговоры</button><h3 style="margin-top:10px">Разговор ${c[0]} · ${c[1]}</h3><div class="meta">${name} → Тимур Х. · итог: перезвонить</div>
+ <div class="processing"><div class="spin"></div><h4 style="margin:6px 0 0">Запись обрабатывается</h4><p style="margin:0;font-size:13px;color:var(--tx2)">Обычно это занимает до 5 минут. Мы покажем её здесь автоматически</p><button class="btn btn-s" data-op-back="${name}" style="margin-top:8px">Вернуться к разговорам</button></div>`);return;}
+ note(...NOTES.player);P.cur=idx===1?48:20;P.dur=idx===1?195:(idx===2?280:idx===3?125:372);
+ const full=idx<=2;
+ openDrawer(`<button class="link" data-op-back="${name}">← Все разговоры</button><h3 style="margin-top:10px">Разговор ${c[0]} · ${c[1]}</h3><div class="meta">${name} → ${idx===1?'Нилуфар А.':idx===2?'Сардор М.':'Клиент'} · итог: ${c[2]}</div>
+ <div class="player"><div class="pctl"><button class="btn btn-p" id="pPlay" data-act="play" style="min-width:104px">▶ Слушать</button><button class="btn btn-g" data-seek="-10">−10 с</button><button class="btn btn-g" data-seek="10">+10 с</button><button class="btn btn-g" data-act="rate" id="pRate">1×</button></div>
+ <div class="pbar" id="pbar">${full?`<s style="left:${42/P.dur*100}%;width:${13/P.dur*100}%"></s>`:''}<i id="pfill"></i></div><div class="ptime" id="ptime"></div></div>
+ ${full?`<h5>Расшифровка</h5><div id="trs">${TR.map((t,i)=>`<div class="tr ${t[3]?'obj':''}" data-tr="${i}"><span class="ts">${fmt(t[0])}</span><div><div class="who">${t[1]}</div>${t[2]}</div></div>`).join('')}</div>
+ <div class="aihint">${AI}<span>На 0:48 оператор сдался. По скрипту нужно было предложить рассрочку на 3 месяца и пробную упаковку за 450 000 сум.</span></div>`:'<h5>Расшифровка</h5><p style="font-size:13px;color:var(--tx2)">В прототипе расшифровка подробно показана для звонков с возражением «дорого».</p>'}
+ <div class="dact"><button class="btn btn-p" data-review="${name}">Назначить разбор</button>${full?'<button class="btn btn-s" data-act="mark">Отметить фрагмент</button>':''}</div>`);
+ drawP();
+ $('#pbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();P.cur=Math.round((e.clientX-r.left)/r.width*P.dur);drawP();};
+}
+function drawP(){const f=$('#pfill');if(!f)return;f.style.width=(P.cur/P.dur*100)+'%';$('#ptime').textContent=fmt(P.cur)+' / '+fmt(P.dur);
+ document.querySelectorAll('.tr').forEach((el,i)=>{const n=TR[i+1];el.classList.toggle('cur',P.cur>=TR[i][0]&&(!n||P.cur<n[0]));});
+ const b=$('#pPlay');if(b)b.textContent=P.on?'❚❚ Пауза':'▶ Слушать';}
+function stopPlay(){P.on=false;clearInterval(P.t);}
+function togglePlay(){P.on=!P.on;clearInterval(P.t);if(P.on)P.t=setInterval(()=>{P.cur=Math.min(P.dur,P.cur+P.rate);if(P.cur>=P.dur)stopPlay();drawP();},1000);drawP();}
+
+/* review form */
+let RF={err:false,date:'Завтра, 12 декабря, 10:00',topic:'Скрипт: возражение «дорого»',text:'Послушай 0:42–0:55 — попробуем отработку через рассрочку'};
+function reviewForm(name){
+ note(...(RF.err?NOTES.reviewErr:NOTES.review));stopPlay();
+ openDrawer(`<h3>Назначить разбор</h3><div class="meta">${name} · разговор 14:02 приложится автоматически</div>
+ ${RF.err?`<div class="ferr">${ERR}<div><b>Не удалось назначить разбор</b>Календарь оператора сейчас недоступен. Данные формы сохранены — попробуйте ещё раз.</div></div>`:''}
+ <label class="fld">Когда<select id="rfDate">${['Сегодня, 18:00','Завтра, 12 декабря, 10:00','Завтра, 12 декабря, 15:00','Пятница, 13 декабря, 10:00'].map(o=>`<option ${o===RF.date?'selected':''}>${o}</option>`).join('')}</select></label>
+ <label class="fld">Что отработать<select id="rfTopic">${['Скрипт: возражение «дорого»','Скрипт: «подумаю / перезвоню»','Презентация продукта','Работа с CRM'].map(o=>`<option ${o===RF.topic?'selected':''}>${o}</option>`).join('')}</select></label>
+ <label class="fld">Комментарий оператору<textarea id="rfText">${RF.text}</textarea></label>
+ <div class="dact"><button class="btn btn-g" data-op-back="${name}">Отмена</button><button class="btn btn-p" data-submit="${name}">${RF.err?'Повторить':'Назначить'}</button></div>`);
+}
+function submitReview(name){
+ RF.date=$('#rfDate').value;RF.topic=$('#rfTopic').value;RF.text=$('#rfText').value;
+ const b=document.querySelector('[data-submit]');b.disabled=true;b.textContent='Назначаем…';
+ setTimeout(()=>{
+  if(S.fail&&!RF.err){RF.err=true;reviewForm(name);return;}
+  RF.err=false;S.reviewed[name]=true;closeDrawer();render();note(...NOTES.reviewOk);
+  const when=RF.date.split(',')[0].toLowerCase()+(RF.date.match(/\d\d:\d\d/)?', '+RF.date.match(/\d\d:\d\d/)[0]:'');
+  toast('Разбор назначен на '+when,name.split(' ')[0]+' получил уведомление','Отменить',()=>{delete S.reviewed[name];render();scenNote();},10);
+ },700);
+}
+
+/* stage drawer */
+function stageDrawer(i){
+ const d=data(),f=d.fun[i];
+ if(i===0){toast('Входящие лиды','Это первый этап — здесь нет потерь, разбор начинается с «Контакта»');return;}
+ const prev=d.fun[i-1][2],lost=prev-f[2];
+ if(S.scen==='start'){note(...NOTES.stageEmpty);openDrawer(`<h3>${f[0]} · 0 сделок</h3><div class="meta">Сегодня ни одна сделка не задержалась на этапе</div><div class="empty"><h4>На этапе пока пусто</h4><p>Причины потерь появятся, когда хотя бы 5 сделок пройдут этап</p></div>`);return;}
+ note(...NOTES.stage);
+ const pr=f[3], rs=pr?[['«Дорого»',41],['«Подумаю / перезвоню»',22],['«Нет денег сейчас»',15],['Другое',22]]:[['Не дозвонились / сброс',38],['Неудобно говорить',27],['Не оставлял заявку',14],['Другое',21]];
+ const pc=Math.round(f[2]/prev*100);
+ openDrawer(`<h3>${f[0]} · ${f[2].toLocaleString('ru-RU')} ${S.period==='today'?'сделок':'сделок за период'}</h3><div class="meta">Переход «${d.fun[i-1][0]} → ${f[0]}» — ${pc}%${pr?' (у отдела в среднем 64%)':''}</div>
+ <div class="mini"><div class="card"><b class="bad">${lost.toLocaleString('ru-RU')}</b><span>ушли с этапа «${d.fun[i-1][0]}»</span></div><div class="card"><b>${pc}%</b><span>переход${pr&&S.period==='today'?' · вчера 58%':''}</span></div><div class="card"><b>${pr?'24 мин':'6 мин'}</b><span>среднее время на этапе</span></div></div>
+ <h5>Почему теряем (по разметке разговоров)</h5>${rs.map(r=>`<div class="reason">${r[0]}<div class="bar"><i style="width:${r[1]*1.6}%"></i></div><small>${Math.round(lost*r[1]/100)} разговоров · ${r[1]}%</small></div>`).join('')}
+ <h5>По операторам</h5><table><thead><tr><th>Оператор</th><th>Звонки</th><th>Конверсия</th><th>Статус</th></tr></thead><tbody>
+ ${(pr?[['Азиз Каримов',11,'27%',['ниже нормы','er']],['Дилноза Юсупова',9,'33%',['ниже нормы','er']],['Шахзод Алиев',14,'71%',['в норме','ok']]]:[['Тимур Ли',24,'58%',['внимание','wa']],['Камола Рахимова',20,'70%',['в норме','ok']]]).map(r=>`<tr data-op="${r[0]}" tabindex="0"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${bdg(r[3])}</td></tr>`).join('')}</tbody></table>
+ <div class="dact">${pr?'<button class="btn btn-p" data-call="1" data-name="Азиз Каримов">Слушать 5 записей с «дорого»</button>':''}<button class="btn btn-s" data-act="export">Выгрузить сделки</button></div>`);
+}
+
+/* alert flow */
+function confirmRedist(){
+ note(...NOTES.confirm);
+ openModal(`<h3>Перераспределить очередь?</h3><p>12 лидов Каримова, Юсуповой и Ли уйдут 20 операторам на линии — примерно по 1 лиду каждому.</p><p class="n">Когда операторы вернутся на линию, новые лиды снова будут им приходить.</p><div class="dact" style="justify-content:flex-end"><button class="btn btn-g" data-act="mclose">Отмена</button><button class="btn btn-p" data-act="redist">Перераспределить</button></div>`);
+}
+function redist(){
+ closeModal();
+ if(S.fail&&!S.redistErr){S.redistErr=true;render();note(...NOTES.redistErr);return;}
+ S.redistErr=false;S.alert='resolved';S.filter=false;render();note(...NOTES.redist);
+ toast('Очередь перераспределена','12 лидов переданы 20 операторам','Отменить',()=>{S.alert='on';S.filter=true;render();note(...NOTES.filter);},10);
+}
+
+/* period */
+function setPeriod(p){
+ if(p===S.period||['loading','error'].includes(S.scen))return;
+ S.period=p;S.periodLoading=true;S.filter=false;render();note(...NOTES.periodLoad);
+ setTimeout(()=>{S.periodLoading=false;render();scenNote();},900);
+}
+function setScen(k){
+ clearTimeout(S.loadingTimer);closeDrawer();closeModal();hideToast();
+ Object.assign(S,{scen:k,period:'today',periodLoading:false,alert:'on',filter:false,fixed:{},redistErr:false,reviewed:{}});
+ RF.err=false;
+ document.querySelectorAll('.dchip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scen===k));
+ render();scenNote();
+ if(k==='loading') S.loadingTimer=setTimeout(()=>{if(S.scen==='loading'){S.scen='normal';render();note('Первая загрузка → данные','Данные пришли и встали в ту же сетку, что и скелетоны. Чтобы посмотреть загрузку снова — выберите состояние ещё раз.');document.querySelectorAll('.dchip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scen==='normal'));}},2600);
+}
+
+/* events */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,tr,[data-op]');if(!t)return;
+ const ds=t.dataset;
+ if(ds.scen) return setScen(ds.scen);
+ if(ds.period) return setPeriod(ds.period);
+ if(ds.op) return opCard(ds.op);
+ if(ds.opBack) return opCard(ds.opBack);
+ if(ds.stage) return stageDrawer(+ds.stage);
+ if(ds.call) return player(+ds.call,ds.name);
+ if(ds.review) return reviewForm(ds.review);
+ if(ds.submit) return submitReview(ds.submit);
+ if(ds.seek){P.cur=Math.max(0,Math.min(P.dur,P.cur+ +ds.seek));return drawP();}
+ if(ds.retry){const k=ds.retry;t.disabled=true;t.textContent='Загружаем…';setTimeout(()=>{S.fixed[k]=true;render();},800);return;}
+ switch(ds.act){
+  case 'close':return closeDrawer();
+  case 'play':return togglePlay();
+  case 'rate':P.rate=P.rate===1?1.5:P.rate===1.5?2:1;t.textContent=P.rate+'×';return;
+  case 'mark':return toast('Фрагмент 0:42–0:55 отмечен','Добавится к разбору автоматически');
+  case 'filter':S.filter=true;render();note(...NOTES.filter);document.querySelector('table')?.scrollIntoView({behavior:'smooth',block:'center'});return;
+  case 'unfilter':S.filter=false;render();scenNote();return;
+  case 'snooze':S.alert='snoozed';S.filter=false;S.redistErr=false;render();note(...NOTES.snooze);toast('Тревога скрыта до 15:40','Вернётся, если операторы не выйдут на линию','Вернуть',()=>{S.alert='on';render();scenNote();});return;
+  case 'confirm':return confirmRedist();
+  case 'mclose':closeModal();note(...NOTES.filter);return;
+  case 'redist':return redist();
+  case 'redist-retry':return confirmRedist();
+  case 'chat':return toast('Чат с оператором','В прототипе чат не открывается — в продукте это переход в мессенджер команды');
+  case 'all':return toast('Все 45 операторов','В прототипе показаны 5 операторов с худшей конверсией');
+  case 'records':return opCard('Азиз Каримов');
+  case 'export':return toast('Выгрузка сделок','В продукте сделки выгружаются в Excel');
+  case 'reload':setScen('loading');return;
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if($('#modal').innerHTML)closeModal();else closeDrawer();}
+ if(e.key==='Enter'&&e.target.matches('tr[data-op]'))opCard(e.target.dataset.op);
+});
+$('#scrim').onclick=()=>{if($('#modal').innerHTML){closeModal();note(...NOTES.filter);}else closeDrawer();};
+window.addEventListener('resize',()=>drawChart());
+render();scenNote();
+</script>
+<style id="embed-fit">html{zoom:.85}.app{overflow:visible!important;overflow-x:clip!important}.rail{position:sticky!important;top:0;align-self:flex-start;height:calc(100vh / .85);box-sizing:border-box;background:#fff;z-index:5}</style></body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/js/device.js" data-kind="game" data-phone="../classic/index.html"></script>
+<script src="../../assets/js/pixel-art.js"></script><meta name="robots" content="noindex"><title>Путешествие — Иванова Божена</title>
+<link rel="stylesheet" href="../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/css/journey.css">
+<link rel="stylesheet" href="../../assets/css/game-ui.css">
+</head><body>
+<a class="skiplink" href="#nav">Menu</a>
+<section class="screen" id="intro" aria-label="Путешествие — Иванова Божена">
+ <div class="frame" id="frame">
+  <img class="f base" id="p-wave" src="../../assets/img/journey/room-wave.webp" alt="">
+  <img class="f pose" id="p-ready" src="../../assets/img/journey/room-ready.webp" alt="">
+  <img class="f pose full" id="p-empty" src="../../assets/img/journey/room-empty.webp" alt="">
+  <div class="vig"></div>
+ </div>
+ <section class="bubble" id="bubble" role="dialog" aria-live="polite"><span class="name" id="who"></span><p class="greet" id="greet" hidden></p><p class="txt" id="txt"></p><div class="ui" id="ui"></div></section>
+</section>
+<section class="screen" id="map" aria-label="Интерактивная карта портфолио" hidden>
+ <div class="bgblur"></div>
+ <div class="mapbox" id="mapbox">
+  <img src="../../assets/img/journey/map-base.webp" alt="" id="mapimg">
+  <img class="lay life lifeA" src="../../assets/img/journey/map-life-a.webp" alt="">
+  <img class="lay life lifeB" src="../../assets/img/journey/map-life-b.webp" alt="">
+  <div class="lay" id="buildings"></div>
+  <div class="lay" id="signs"></div>
+  <div class="lay" id="pins"></div>
+  <div class="lay" id="hots" style="pointer-events:auto"></div>
+  <div class="actor" id="cat" aria-hidden="true"></div>
+  <div class="actor" id="hero" aria-hidden="true"></div>
+  <div class="mb" id="mb" role="dialog" aria-live="polite" hidden></div>
+ </div>
+ <nav class="nav" id="nav" aria-label="Интерактивная карта портфолио"></nav>
+ <p class="hint" id="hint"></p>
+</section>
+<script type="application/json" id="journey-text">
+{
+  "title": "Путешествие — Иванова Божена",
+  "who": "Божена",
+  "role": "UX/UI Designer",
+  "other": "en",
+  "classic": "Обычная версия",
+  "greet": "Привет, путешественник",
+  "lines": [
+    "Я Божена, UX/UI-дизайнер. Проектирую сложные цифровые продукты: от исследований до передачи в разработку.",
+    "Это карта моего портфолио: проекты, опыт, сайд-проекты и контакты. Пойдём, покажу дорогу."
+  ],
+  "next": "Дальше",
+  "go": "В путь",
+  "open": "Открыть",
+  "close": "Закрыть",
+  "start": "Куда отправимся? Нажмите на любое место на карте.",
+  "hint": "Нажмите на здание или табличку",
+  "brand": "Иванова Божена",
+  "toMap": "К карте",
+  "places": {
+    "about": {
+      "name": "Обо мне",
+      "sign": "Обо мне",
+      "about": "Домик-мастерская: кто я и как работаю"
+    },
+    "resume": {
+      "name": "Опыт",
+      "sign": "Опыт",
+      "about": "Замок на холме: мой профессиональный путь"
+    },
+    "projects": {
+      "name": "Проекты",
+      "sign": "Проекты",
+      "about": "Большая мастерская: кейсы и примеры работы"
+    },
+    "side": {
+      "name": "Сайд-проекты",
+      "sign": "Сайд-<br>проекты",
+      "about": "Лагерь и обсерватория: эксперименты, AI и статьи"
+    },
+    "contacts": {
+      "name": "Контакты",
+      "sign": "Контакты",
+      "about": "Маяк: напишите мне, и я отвечу"
+    }
+  }
+}
+</script>
+<script src="../../assets/js/journey.js"></script>
+</body></html>

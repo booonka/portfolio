@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../../assets/js/device.js"></script><meta name="robots" content="noindex">
+<title>Workout tracker — Side projects — Bozhena Ivanova</title>
+<link rel="stylesheet" href="../../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../../../assets/css/classic.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="w"><a class="brand" href="../../index.html#top">Bozhena Ivanova</a>
+<nav aria-label="Main"><a href="../../index.html#about">About</a><a href="../../index.html#experience">Experience</a><a href="../../index.html#projects">Projects</a><a href="../../index.html#skills">Skills &amp; tools</a><a href="../../index.html#side">Side projects</a><a href="../../index.html#contact">Contact</a></nav>
+<div class="tools"><a href="../../../../ru/classic/side-projects/workout-tracker/index.html" hreflang="ru">RU</a><a class="game" href="../../../journey/index.html#map">Game version</a></div>
+</div>
+</header>
+<main id="main" class="w narrow trk">
+<aside class="mnotice" role="note">
+<p><strong>You’re viewing the mobile version.</strong> It has the text of the cases and my experience only. To see diagrams, prototypes and the game version of the site, open it on a computer.</p><a class="dl" href="../../../../assets/resume/Ivanova_Bozhena_Product_Designer.pdf" download="Ivanova_Bozhena_Product_Designer.pdf">↓ Download resume (PDF, in Russian)</a></aside>
+<p class="backlink"><a href="../../index.html#side">← Side projects</a></p>
+<section class="hero sidepage">
+<h1>Workout tracker</h1>
+<p class="tr-meta">October–December 2026. Claude Code wrote the code, I generated the pictures in ChatGPT, and the app lives on GitHub Pages.</p>
+<p data-screen="home">I made it for myself and my friends, and I don’t plan to sell it. It’s a web app for the phone: you add it to the home screen and it works offline.</p>
+<p>I set the tasks, accepted the results and was in charge of the pictures. My loop: build it, open it on the phone, say in plain words what’s awkward, redo it.</p>
+<figure class="shots proto-tr"><iframe src="../../../../assets/prototypes/workout-tracker/index.html#phone-only" title="Interactive prototype of the workout tracker" width="330" height="680" loading="lazy"></iframe>
+<figcaption>Prototype with sample data: everything is clickable, nothing is saved. The app itself is in Russian.</figcaption></figure>
+<h2>Why not an existing app</h2>
+<ul>
+<li>Weight distribution is hard to read.</li>
+<li>You can’t tell where the muscle you’re training is.</li>
+<li>A coach can’t send a workout to a trainee, and the trainee can’t show the coach how it went.</li>
+<li>There’s no way to track progress.</li>
+<li>In the gym your hands are busy, and logging one set takes lots of taps.</li>
+<li>Machine names aren’t always familiar, and the machine you need may be busy or missing.</li>
+</ul>
+<h2>Constraints</h2>
+<p>Free, no App Store and no server. Data stays only on the phone. It has to work on an iPhone.</p>
+<h2>What it does</h2>
+<ul>
+<li data-screen="home">A weekly plan: I tap a day and pick a template. A workout starts with one tap.</li>
+<li data-screen="card">One exercise on screen. After the last set the next one opens. If a machine is busy, you can skip the exercise. Timed exercises get a timer.</li>
+<li data-screen="plates">Sets with weight and reps. I enter weight with a calculator or by loading plates on the bar.</li>
+<li data-screen="lib">232 exercises with pictures and descriptions. Machines have a picture and a short explanation too.</li>
+<li data-screen="map">A muscle map shows the week’s load and hints at what to add. A set also counts as half a set for the helper muscle.</li>
+<li data-screen="helper">A helper builds templates, for example a three-workouts-a-week program.</li>
+<li data-screen="gyms">Gyms with their equipment: exercises match what the gym has. You can note limitations, like a sore knee.</li>
+<li data-screen="coach">Coach mode: the coach sends a template with notes, the trainee sends back a file with their workouts.</li>
+<li data-screen="backup">Data stays on the phone, no sign-up. The app reminds you to save a backup file and can restore everything from it.</li>
+<li data-screen="auto">With iPhone Shortcuts: reminders, voice start and a spoken cue for the next exercise.</li>
+</ul>
+<h2>What I added in December</h2>
+<p>The app used to only log a workout. Now it also suggests what to do next.</p>
+<ul>
+<li data-screen="modes">Workout modes: strength, technique, high-rep and light. I pick a mode, and the app recalculates sets, weight and rest from past workouts. Modes are turned on in settings.</li>
+<li data-screen="card">A hint before the set. The app looks at the last time and suggests adding a rep, adding weight or keeping it the same. After the set it asks how many reps I had left and takes the answer into account.</li>
+<li data-screen="recovery">Recovery. I can see how many hours each muscle group still needs. It’s an estimate, not a measurement, and the app says so.</li>
+<li data-screen="muscles">Individual muscles. I tap a group and see the load on each muscle: lats separately from rhomboids, for example. There are 41 muscles, each with a note on where it is.</li>
+<li data-screen="info">Detailed instructions for every exercise: setup, steps, breathing, what you should feel and common mistakes.</li>
+<li data-screen="stack">Weight stacks like on the real machine. For each machine in the gym you can enter the numbers from its plates or take a ready-made set, such as Matrix or Technogym. Add-on weights count too.</li>
+<li data-screen="result">One button to start and finish a set. The summary shows how much time went to sets and how much to rest.</li>
+<li data-screen="groups">Workouts by muscle group: I mark what I want to train and see which muscles have already recovered.</li>
+<li data-screen="band">Exercises with bands and without weight. For a band I choose the tension, not kilograms.</li>
+<li data-screen="home">If I miss a workout, the plan shifts on its own. If I forget to finish one, the app closes it after four hours.</li>
+</ul>
+<h2>Pictures</h2>
+<p data-screen="info">At first the code drew stick figures, but you couldn’t understand the movement from them. So I switched to ChatGPT with one prompt template. Exercises: one neutral figure, one background, working muscles in orange, two poses “start → end”. Machines: the same angle, lighting, gray background and orange accents, only the machine changes.</p>
+<p data-screen="lib">I reviewed the pictures of 42 machines and 223 exercises myself. 13 exercises had defects: merged poses, different scale, odd body positions. I regenerated them.</p>
+<p data-screen="map">The muscle map was first drawn by code too and looked too schematic. What worked: a generated figure as the base, with the app coloring muscles by load on top. The male or female figure follows the profile.</p>
+<h2>What got easier</h2>
+<ul>
+<li data-screen="multi">Exercises were added one by one. Now I pick several at once, and numbers show the order.</li>
+<li data-screen="card">Weight and reps were entered for every set. Now I enter one value for all sets and edit a single set if needed.</li>
+<li data-screen="result">The app asked to save a finished workout. Now it saves on its own.</li>
+<li data-screen="tpl">Templates differed only by name. Now each shows its first four exercises and how many more there are.</li>
+<li data-screen="home">From the full exercise list you couldn’t get back to the workout, and it felt lost. Now the way back works, and an unfinished workout can be resumed from home.</li>
+</ul>
+<h2>How plate-based weight entry came about</h2>
+<p data-screen="plates">I wanted the bar weight counted separately from the plates, and the equipment actually drawn. It took three tries.</p>
+<ol>
+<li>First came a separate window with a drawn bar and plate buttons. In fact it was the same calculator.</li>
+<li>Then the equipment was drawn right in the exercise card. But it had extra details and took too much space.</li>
+<li>In the end only the bar and plates stayed. The block got 2–4 times shorter: the formula “bar 20 + plates 65” on the left, the total in large type on the right.</li>
+</ol>
+<p>Takeaway: “draw it” means showing the equipment where I log the set, not in a separate window. I should have explained that before development.</p>
+<h2>What’s missing so far</h2>
+<p>There have been no tests with other people and no metrics yet, such as how many seconds logging a set takes. I checked the latest versions in phone emulation, not on an iPhone. Accessibility isn’t checked yet either.</p>
+<h2>What I learned</h2>
+<ul>
+<li>Using the app on a phone finds what requirements miss: dead ends, scroll jumps, a gap under the menu.</li>
+<li>Generated pictures need shared rules and review. One prompt keeps the style, but you still have to catch defects.</li>
+<li>The platform limits the design. A workout widget on the lock screen isn’t possible on the web; it needs a native app.</li>
+<li>AI builds fast, but it won’t frame the task for me. A vague request gets a technically correct but useless result.</li>
+</ul>
+<h2>What’s next</h2>
+<p>I want the helper to build balanced programs without a neural network.</p>
+<p><a class="more" href="https://booonka.github.io/workout-tracker/" target="_blank" rel="noopener">Open the app →</a> · <a class="more" href="https://github.com/booonka/workout-tracker" target="_blank" rel="noopener">Download on GitHub →</a></p>
+</section>
+</main>
+<footer class="w foot">© Bozhena Ivanova<a class="switch" href="../../../../index.html?start&amp;lang=en">Choose site version</a></footer>
+<script src="../../../../assets/js/tracker-case.js"></script>
+</body>
+</html>

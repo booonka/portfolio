@@ -1,0 +1,16 @@
+{
+  "name": "portfolio-tests",
+  "private": true,
+  "description": "Автотесты сайта-портфолио. Сам сайт статический и в сборке не нуждается.",
+  "scripts": {
+    "start": "node tests/server.mjs",
+    "test": "playwright test --project=files --project=browser",
+    "test:files": "playwright test --project=files",
+    "test:browser": "playwright test --project=browser",
+    "visual:baseline": "playwright test --project=visual --update-snapshots=all",
+    "visual:compare": "playwright test --project=visual"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

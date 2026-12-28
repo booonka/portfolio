@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Портфолио</title>
+<meta name="claude:search" content="Стартовая страница портфолио UX/UI-дизайнера. Пиксельная комната: героиня сидит за столом с картой, рядом кошка. На стенах два листа: карта ведёт в игровую версию, снимок сайта ведёт в обычную. Можно выбрать язык и скачать резюме.">
+<meta name="description" content="Портфолио UX/UI-дизайнера Божены Ивановой. Bozhena Ivanova, UX/UI designer portfolio.">
+<script>
+(function(){
+  var qs=(location.search+location.hash).match(/lang=(ru|en)/);
+  var P=false;try{P=(matchMedia("(hover:none) and (pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600)||matchMedia("(max-width:560px)").matches}catch(e){}
+  var lang=null;try{lang=localStorage.getItem("site-lang")}catch(e){}
+  if(!lang)lang=(navigator.language||"ru").slice(0,2)==="en"?"en":"ru";
+  if(qs)lang=qs[1];
+  window.__start={phone:P,lang:lang};
+  document.documentElement.lang=lang;
+  if(P)document.documentElement.classList.add("is-phone");
+})();
+</script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/start.css">
+</head>
+<body>
+<div class="lang" role="group" aria-label="Язык / Language">
+  <button type="button" data-l="ru" aria-pressed="true">RU</button><button type="button" data-l="en" aria-pressed="false">EN</button>
+</div>
+<main class="room">
+  <div class="art" aria-hidden="true">
+    <canvas class="base" data-art="assets/img/start/room.webp"></canvas>
+    <canvas class="pose blink" data-art="assets/img/start/blink.webp"></canvas>
+    <canvas class="pose read" data-art="assets/img/start/read.webp"></canvas>
+    <canvas class="pose joy" data-art="assets/img/start/joy.webp"></canvas>
+  </div>
+  <div class="sign hang"><div class="px"><div class="in">
+    <h1><span data-ru>Иванова Божена</span><span data-en>Bozhena Ivanova</span></h1>
+    <p><span data-ru>UX/UI-дизайнер.<br>Как удобнее смотреть портфолио?</span><span data-en>UX/UI designer.<br>How would you like to explore?</span></p>
+  </div></div><i class="tail"></i></div>
+  <section class="half hang game" data-k="game"><i class="pin l"></i><i class="pin r"></i>
+    <div class="panel px"><div class="in">
+      <div class="pic" aria-hidden="true"><img data-src="assets/img/journey/map-life-a.webp" alt=""><img class="lb" data-src="assets/img/journey/map-life-b.webp" alt=""></div>
+      <div class="txt">
+        <h2><span data-ru>Путешествие по карте</span><span data-en>A journey across the map</span></h2>
+        <p><span data-ru>Игровая версия. Идите по карте от места к месту: в них кейсы, опыт и контакты.</span><span data-en>The game version. Walk from place to place to find cases, experience and contacts.</span></p>
+        <p class="warn"><span data-ru>На телефоне она недоступна. Откройте сайт с компьютера: там же есть схемы и прототипы.</span><span data-en>It isn't available on phones. Open the site on a computer to see it, along with diagrams and prototypes.</span></p>
+        <a class="go" data-go="game" href="ru/journey/index.html"><span data-ru>Начать путешествие</span><span data-en>Start the journey</span> →</a>
+      </div>
+    </div></div>
+  </section>
+  <section class="half hang classic" data-k="classic"><i class="pin l"></i><i class="pin r"></i>
+    <div class="panel px"><div class="in">
+      <div class="pic" aria-hidden="true"><img data-shot alt=""></div>
+      <div class="txt">
+        <h2><span data-ru>Обычный сайт</span><span data-en>A regular website</span></h2>
+        <p><span data-ru>Кейсы, опыт, навыки и контакты на одной странице. Быстро читать и удобно искать.</span><span data-en>Cases, experience, skills and contacts on one page. Quick to read, easy to scan.</span></p>
+        <a class="go" data-go="classic" href="ru/classic/index.html"><span data-ru>Открыть сайт</span><span data-en>Open the site</span> →</a>
+      </div>
+    </div></div>
+  </section>
+</main>
+<a class="res" href="assets/resume/Ivanova_Bozhena_Product_Designer.pdf" download="Ivanova_Bozhena_Product_Designer.pdf"><span aria-hidden="true">↓</span><span data-ru>Резюме, pdf</span><span data-en>Resume, PDF (in Russian)</span></a>
+<script src="assets/js/start.js"></script>
+</body>
+</html>

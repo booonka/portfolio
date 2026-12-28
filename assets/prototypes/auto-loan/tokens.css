@@ -1,0 +1,127 @@
+a{color:inherit;text-decoration:none}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(../../fonts/inter-latin-wght-normal.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(../../fonts/inter-cyrillic-wght-normal.woff2) format("woff2-variations");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+/* =========================================================================
+   Ipak Yuli auto-loan case — design tokens
+   Base spacing unit: 4px. Everything structural (padding, margin, gap)
+   is a multiple of 4. The small set of "optical" tokens below are the
+   documented exceptions: they exist specifically to correct how things
+   *look* next to a curve, an icon baseline, or tight-set type — not to
+   save/add room — and are reused by name rather than retyped as magic
+   numbers.
+   ========================================================================= */
+
+:root {
+  /* ---- spacing scale (4px base) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 28px;
+  --sp-8: 32px;
+  --sp-9: 36px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-13: 52px;
+  --sp-14: 56px;
+  --sp-16: 64px;
+
+  /* ---- optical compensation tokens ---- */
+  /* Back-chevron "‹" sits optically high next to the nav label at this
+     weight/size — nudge it down. Paired with --optical-chevron-gap so the
+     glyph and the label read as one control. */
+  --optical-chevron-nudge: 2px;
+  --optical-chevron-gap: 3px;
+
+  /* A <label> set tight above a rounded input/box (radius ~20px) reads as
+     starting before the box's corner unless nudged right. */
+  --optical-label-offset: 5px;
+
+  /* Content inset for a glass card with border-radius: 28px (our standard
+     "elevated" card). Also used as the matching left/right margin for a
+     caption/paragraph that sits directly under such a card, so the text
+     continues the card's edge instead of jutting out from its corner.
+     (28px radius * ~0.64 ≈ 18px — kept as one named value rather than
+     re-derived per screen.) */
+  --card-inset: 18px;
+
+  /* h1 letter-spacing tiers — larger display sizes need more negative
+     tracking to avoid looking loose; smaller "descriptor" labels get a
+     touch of *positive* tracking so they don't look cramped. */
+  --tracking-h1-xl: -0.02em;   /* >=27-28px */
+  --tracking-h1-l: -0.018em;   /* ~23px */
+  --tracking-h1-m: -0.015em;   /* ~21px */
+  --tracking-h1-s: -0.012em;   /* ~20px */
+  --tracking-label: .01em;     /* small semibold pills/captions */
+  --tracking-label-wide: .02em;/* tags/step counters */
+
+  /* ---- color: light theme (default) ---- */
+  --ink: #0f172a;
+  --ink-soft: #1e293b;
+  --muted: #64748b;
+  /* Decorative only (icon strokes, dividers) — does not clear 4.5:1 for
+     text at any realistic card background. Never use for readable text;
+     --muted is the lightest token that does. */
+  --muted-soft: #94a3b8;
+  --surface: rgba(255, 255, 255, .62);
+  --surface-strong: rgba(255, 255, 255, .9);
+  --surface-border: rgba(255, 255, 255, .75);
+  --surface-shadow: 0 16px 30px rgba(15, 23, 42, .08);
+  --pill-bg: rgba(100, 116, 139, .12);
+  --pill-ink: #475569;
+
+  /* faint neutral washes used for dividers, inactive progress-track
+     segments and skeleton loaders — these need to flip direction in dark
+     mode (a near-black wash on a near-black page is invisible) */
+  --divider: rgba(15, 23, 42, .07);
+  --track-bg: rgba(15, 23, 42, .08);
+  --skeleton-bg: rgba(15, 23, 42, .06);
+
+  /* the thin glossy highlight on a card's top inner edge */
+  --inset-highlight: rgba(255, 255, 255, .9);
+
+  /* tinted surfaces — a selected tariff card, a result pill, an invalid
+     input: same idea as --surface but carrying a status hue */
+  --success-surface: rgba(236, 253, 245, .75);
+  --success-surface-border: rgba(4, 120, 87, .12);
+  --danger-surface: rgba(255, 241, 242, .8);
+
+  /* semantic status accents — hue stays constant across themes (it is
+     the signal), only the exact ink shade shifts for legibility */
+  --status-success-ink: #047857;
+  --status-warning-ink: #92400e;
+  --status-danger-ink: #e11d48;
+}
+
+/* ---- color: dark theme ----
+   Matches a plain attribute, not :root, because each artboard sets
+   data-theme on its own root content div (not on <html>) — this way the
+   whole subtree re-resolves its custom properties regardless of where
+   the attribute lands. */
+[data-theme="dark"] {
+  --ink: #f1f5f9;
+  --ink-soft: #e2e8f0;
+  --muted: #94a3b8;
+  --muted-soft: #64748b;
+  --surface: rgba(30, 41, 59, .66);
+  --surface-strong: rgba(30, 41, 59, .92);
+  --surface-border: rgba(148, 163, 184, .18);
+  --surface-shadow: 0 16px 30px rgba(0, 0, 0, .4);
+  --pill-bg: rgba(148, 163, 184, .16);
+  --pill-ink: #cbd5e1;
+
+  --divider: rgba(148, 163, 184, .18);
+  --track-bg: rgba(148, 163, 184, .22);
+  --skeleton-bg: rgba(148, 163, 184, .16);
+  --inset-highlight: rgba(255, 255, 255, .06);
+
+  --success-surface: rgba(6, 95, 70, .35);
+  --success-surface-border: rgba(52, 211, 153, .3);
+  --danger-surface: rgba(127, 29, 29, .32);
+
+  --status-success-ink: #34d399;
+  --status-warning-ink: #fbbf24;
+  --status-danger-ink: #fb7185;
+}
